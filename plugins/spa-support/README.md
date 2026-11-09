@@ -11,3 +11,5 @@ Os exemplos são fictícios. A profundidade da cópia nativa e os efeitos de sal
 Código, instalação e compatibilidade: [repositório SPA Support](https://github.com/EvandroSilvaPinto/spa-support-plugin).
 
 Para redistribuir um lote entre responsáveis, use [Mover processos](skills/spa-mover-processos/SKILL.md).
+
+Para todo pedido de relatório, use [spa-relatorio](skills/spa-relatorio/SKILL.md). O formato padrão é HTML interativo, inclusive nas atualizações.
