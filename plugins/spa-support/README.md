@@ -9,3 +9,5 @@ O navegador precisa estar conectado ao assistente e autenticado com a conta do s
 Os exemplos são fictícios. A profundidade da cópia nativa e os efeitos de salvar no SPA não foram testados durante a publicação. O modelador pode persistir ações imediatamente; altere apenas no escopo do pedido.
 
 Código, instalação e compatibilidade: [repositório SPA Support](https://github.com/EvandroSilvaPinto/spa-support-plugin).
+
+Para redistribuir um lote entre responsáveis, use [Mover processos](skills/spa-mover-processos/SKILL.md).
