@@ -23,13 +23,14 @@ Errbit: https://errbit.coreplan.com.br/
 
 - Serve para **manutenção** (erro, bug ou ação pontual sem implementação). Melhoria ou mudança de comportamento padrão não entra neste documento; se o caso parecer melhoria, avise o usuário antes de montar.
 - Só preenche valores da demanda. Não altera a estrutura, as instruções nem os títulos do modelo.
+- Entregue o documento e as evidências ao solicitante. Não abra nem protocole o chamado: o registro fica com o solicitante.
 - Não altera processos, fluxos ou cadastros do SPA para reproduzir o problema. Não resolve, ignora nem apaga erros no Errbit.
 
 ## Passos
 
-1. **Contexto.** Use a aba do SPA já aberta no Chrome. Informe usuário conectado e mesa (bloco acima). Anote domínio/cliente, fluxo (flow_id/FLU), passo, filtros, agrupamentos, ordenação e a URL da tela.
+1. **Contexto.** Use a aba do SPA já aberta no Chrome. Informe usuário conectado e mesa (bloco acima). Anote domínio/cliente, nome e ID do fluxo (flow_id/FLU), nome e ID do passo (step_id/STP), filtros relevantes e URL da tela. Nos casos de fluxo ou formulário, registre os IDs disponíveis em **Problemática da solicitação**; inclua a URL direta da configuração do passo em **Links das telas**, separada do caminho de reprodução. Se a URL for inferida de uma rota conhecida e não tiver sido aberta, marque-a como não verificada. Não invente identificadores ou URLs.
 2. **Reproduzir e medir (leitura).** Confira o comportamento relatado na própria tela, com números e valores reais: contagem de cartões, soma de cabeçalhos, ordem exibida, campos preenchidos. Compare com o que seria o esperado e registre o que não foi possível checar (por exemplo, apenas as primeiras páginas carregadas). Se a lista carrega por rolagem, diga quantos itens foram carregados.
-3. **Padrão e causa provável.** Procure o padrão que explica os casos (fronteira de paginação, ordenação como texto, campo vazio...). Descreva a causa como **hipótese**; não afirme sem ler o código. Para cenários de formulário, compare o passo que funciona com o que não funciona.
+3. **Padrão e causa provável.** Procure o padrão que explica os casos (fronteira de paginação, ordenação como texto, campo vazio...). Descreva a causa como **hipótese**; não afirme sem ler o código. Para cenários de formulário, compare os modos afetado e esperado (por exemplo, execução em massa e individual do mesmo passo). Nomeie o componente com seu rótulo e sua posição na tela. Diferencie componente ausente de componente exibido que não carrega conteúdo. Registre avisos paralelos separadamente, sem atribuir causa sem evidência.
 4. **Errbit.** Siga a seção abaixo sempre que houver chance de log.
 5. **Rascunho.** Monte o texto de cada seção (ver [modelo-documento.md](references/modelo-documento.md)) e apresente ao usuário um resumo do que será escrito: título, cenário, resultado esperado/obtido, RF, RN, links e resultado do Errbit. Pergunte: "Confirma a criação do documento conforme este rascunho?" e aguarde o sim antes de copiar o modelo.
 6. **Criar o documento.** Faça uma cópia do modelo (Arquivo → Fazer uma cópia), renomeie com um título relacionado ao erro e preencha. Use o Google Docs aberto no Chrome; o texto é desenhado em canvas, então confira por captura de tela, não por `get_page_text`. Veja dicas em [modelo-documento.md](references/modelo-documento.md).
@@ -55,6 +56,6 @@ Errbit: https://errbit.coreplan.com.br/
 
 - Distinga **observado**, **hipótese** e **não verificado** no texto do documento e na resposta.
 - Requisitos funcionais e regras de negócio descrevem o comportamento esperado que o usuário pediu; se foram deduzidos por você, avise o usuário para revisar.
-- Imagem: anexe um print que mostre o problema (ou deixe indicado no documento onde o vídeo deve ser anexado no follow-up). Omita dados alheios à demanda.
+- Imagem: identifique o que cada print mostra, **comportamento esperado** ou **falha observada**. Se houver apenas um print do comportamento esperado, use-o como referência e descreva o defeito separadamente como relatado, salvo se ele tiver sido verificado em outra fonte. Se o usuário limitar a evidência a esse print, não procure outra captura. Não diga que uma imagem do cenário esperado demonstra a falha. Omita dados alheios à demanda.
 - Links de telas: cada link precisa descrever a relação direta com o problema. Informe de qual mesa/usuário o link funciona.
 - Não envie o documento a ninguém nem altere o compartilhamento sem pedido do usuário.

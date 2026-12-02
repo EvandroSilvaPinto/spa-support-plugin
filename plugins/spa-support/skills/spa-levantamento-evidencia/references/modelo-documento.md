@@ -5,7 +5,7 @@ Estrutura da cópia, na ordem do modelo. Preencha somente os valores; mantenha t
 ## Identificação do projeto
 
 - **Cliente:** nome do cliente (por exemplo, PGE-MT).
-- **Imagem:** print da tela com o problema, inserido no campo (ou aviso de que imagem/vídeo vai no follow-up).
+- **Imagem:** print inserido no campo, ou indicação de onde anexar a evidência. Identifique se mostra o comportamento esperado ou a falha. Se houver apenas o print do esperado, mantenha-o como referência e descreva o erro em texto, marcando-o como relatado se não foi verificado. Se houver seta, identifique exatamente o componente indicado e onde fica na tela.
 - **Solicitante (interno):** quem abriu a demanda e a área (por exemplo, Implantação).
 
 ## Problemática da solicitação
@@ -13,9 +13,9 @@ Estrutura da cópia, na ordem do modelo. Preencha somente os valores; mantenha t
 Parágrafos curtos, nesta ordem (tamanho de fonte 12 no corpo da problemática, 11 no restante, como nas demandas anteriores):
 
 1. **Sintoma** em uma ou duas frases.
-2. **Cenário observado:** mesa/usuário, fluxo (nome e flow_id), passo, filtros, agrupamento, ordenação, quantidade de resultados.
+2. **Cenário observado:** mesa/usuário, fluxo (nome e ID), passo (nome e ID; código STP se confirmado), filtros, agrupamento, ordenação, quantidade de resultados.
 3. **Resultado esperado.**
-4. **Resultado obtido:** lista com números e valores reais; tabela quando houver comparação.
+4. **Resultado obtido:** diferencie o que foi observado do que foi relatado. Ao comparar execução individual e em massa, diga em qual modo ocorre a falha e distinga a ausência do componente de uma falha de carregamento no componente. Use valores reais quando disponíveis.
 5. **Padrão observado:** o que explica os casos.
 6. **Causa provável:** marcada como hipótese, com a observação de que o código não foi analisado.
 
@@ -29,7 +29,7 @@ Contexto de uso: por que o usuário depende do comportamento correto e o que **n
 
 ## Links das telas
 
-Um item por link, com a descrição da relação direta com o problema e a indicação de qual mesa/usuário abre a tela.
+Um item por link, com a descrição da relação direta com o problema e a indicação de qual mesa/usuário abre a tela. Inclua a URL direta da configuração do passo, quando disponível, e separe-a do caminho usado para reproduzir o erro. Marque links inferidos e ainda não testados como não verificados.
 
 ## Link do Errbit
 

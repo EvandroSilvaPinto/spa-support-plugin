@@ -4,7 +4,9 @@ Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do nav
 
 Não exige banco, Metabase, chave de API nem servidor MCP próprio. Os comandos usam sempre o SPA já aberto no navegador e sua sessão existente. As skills obtêm procuradoria, órgão e ambiente diretamente da aba aberta, sem pedir que o usuário forneça esses dados.
 
-## Levantamento de evidência — versão 0.7.0
+## Levantamento de evidência — versão 0.7.1
+
+O documento agora registra os IDs do fluxo e do passo e a URL direta da configuração, quando disponíveis. Os prints são identificados como referência do comportamento esperado ou como evidência do defeito. Se só houver um print do cenário esperado, a falha fica descrita à parte, sem ser atribuída à imagem. O registro do chamado fica com o solicitante.
 
 A nova skill `spa-levantamento-evidencia` confirma na tela do SPA um comportamento indevido, reúne números e valores reais e preenche uma cópia do modelo "Especificação de manutenção" no Google Docs para o dev. Quando o caso puder ter erro em log, consulta o Errbit (https://errbit.coreplan.com.br/) em modo de leitura e registra a URL do erro ou "Não há". O rascunho é apresentado para confirmação antes de criar o documento.
 

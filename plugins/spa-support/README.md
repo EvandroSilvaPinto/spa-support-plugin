@@ -42,6 +42,8 @@ Use `$spa-support:spa-mesa-de` no Codex ou `/spa-support:spa-mesa-de` no Claude 
 
 ## Levantamento de evidência e documento de manutenção
 
+O documento agora registra os IDs do fluxo e do passo e a URL direta da configuração, quando disponíveis. Os prints são identificados como referência do comportamento esperado ou como evidência do defeito. Se só houver um print do cenário esperado, a falha fica descrita à parte, sem ser atribuída à imagem. O registro do chamado fica com o solicitante.
+
 A skill `spa-levantamento-evidencia` confirma na tela do SPA um comportamento indevido, reúne números e valores reais e preenche uma cópia do modelo "Especificação de manutenção" no Google Docs para o dev. Quando o caso puder ter erro em log, consulta o Errbit (https://errbit.coreplan.com.br/) em modo de leitura e registra a URL do erro, ou "Não há". Antes de criar o documento, apresenta o rascunho para confirmação.
 
 Use `$spa-support:spa-levantamento-evidencia` no Codex ou `/spa-support:spa-levantamento-evidencia` no Claude Code, descrevendo o comportamento observado.
