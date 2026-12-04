@@ -44,6 +44,6 @@ Leia e use a skill [spa-support:spa-script](../spa-script/SKILL.md) para preench
 
 - **Script:** o script padrão acima com os números fornecidos.
 - **Script de:** `Responsável Original`.
-- **Conclusão:** `Salvar`.
+- **Conclusão:** `Salvar` (executa o script imediatamente).
 
-Siga a conferência do editor, referência, data, hora e opções disponíveis exigida por `spa-script`. Apresente o script final, People, IDs das procedures e a opção **Salvar** na conferência e aguarde confirmação explícita antes de preencher ou salvar. Se a conferência já confirmada abranger essas etapas e valores, prossiga dentro desse escopo. Acione somente **Salvar**, sem executar o script. Se não houver essa opção ou ela estiver desabilitada, informe o impedimento. Relate a confirmação ou o erro apresentado pelo SPA.
+Siga a conferência do editor, referência, data, hora e opções disponíveis exigida por `spa-script`. Apresente o script final, People, IDs das procedures e a opção **Salvar** na conferência e aguarde confirmação explícita antes de preencher ou salvar. Se a conferência já confirmada abranger essas etapas e valores, prossiga dentro desse escopo. **No SPA, Salvar executa o script imediatamente:** o responsável original das procedures é alterado nesse momento. Informe esse efeito na conferência e não diga que o script ficará aguardando execução. Acione somente **Salvar**, uma única vez; não salve o mesmo script de novo para executá-lo. Se não houver essa opção ou ela estiver desabilitada, informe o impedimento. Relate a confirmação ou o erro apresentado pelo SPA e, em resultado incerto, consulte o estado das procedures antes de repetir.

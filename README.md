@@ -4,6 +4,10 @@ Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do nav
 
 Não exige banco, Metabase, chave de API nem servidor MCP próprio. Os comandos usam sempre o SPA já aberto no navegador e sua sessão existente. As skills obtêm procuradoria, órgão e ambiente diretamente da aba aberta, sem pedir que o usuário forneça esses dados.
 
+## Responsável original — versão 0.7.2
+
+A skill `spa-responsavel-original` agora avisa que, no SPA, **Salvar executa o script imediatamente**: o responsável original das procedures muda nesse momento. A conferência informa esse efeito, **Salvar** é acionado uma única vez e, se o resultado for incerto, o estado das procedures é consultado antes de repetir.
+
 ## Levantamento de evidência — versão 0.7.1
 
 O documento agora registra os IDs do fluxo e do passo e a URL direta da configuração, quando disponíveis. Os prints são identificados como referência do comportamento esperado ou como evidência do defeito. Se só houver um print do cenário esperado, a falha fica descrita à parte, sem ser atribuída à imagem. O registro do chamado fica com o solicitante.

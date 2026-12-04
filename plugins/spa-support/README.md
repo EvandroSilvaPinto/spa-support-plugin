@@ -14,6 +14,10 @@ No Codex, confira as quatorze skills no seletor de skills ($). No Claude Code, p
 
 As consultas disponíveis são spa-fluxo-por-nome, spa-fluxo-por-id, spa-passo-por-nome e spa-passo-por-id.
 
+## Responsável original
+
+Use `$spa-support:spa-responsavel-original` no Codex ou `/spa-support:spa-responsavel-original` no Claude Code. No SPA, **Salvar executa o script imediatamente**; a skill informa esse efeito na conferência e aguarda confirmação antes de salvar.
+
 ## Scripts em Novo processo → Ações
 
 Use `$spa-support:spa-script` no Codex ou `/spa-support:spa-script` no Claude Code. Envie o texto do script e, se desejar, a referência em **Script de**, a data e a hora. Depois de preencher, o assistente apresenta as opções da tela para você escolher como concluir.
