@@ -4,6 +4,10 @@ Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do nav
 
 Não exige banco, Metabase, chave de API nem servidor MCP próprio. Os comandos usam sempre o SPA já aberto no navegador e sua sessão existente. As skills obtêm procuradoria, órgão e ambiente diretamente da aba aberta, sem pedir que o usuário forneça esses dados.
 
+## Endereço do Errbit — versão 0.7.3
+
+O pacote público deixou de trazer o endereço do Errbit. A skill `spa-levantamento-evidencia` usa a aba do Errbit já aberta no Chrome ou o endereço informado na conversa e, sem nenhum dos dois, pede o endereço.
+
 ## Responsável original — versão 0.7.2
 
 A skill `spa-responsavel-original` agora avisa que, no SPA, **Salvar executa o script imediatamente**: o responsável original das procedures muda nesse momento. A conferência informa esse efeito, **Salvar** é acionado uma única vez e, se o resultado for incerto, o estado das procedures é consultado antes de repetir.
@@ -12,7 +16,7 @@ A skill `spa-responsavel-original` agora avisa que, no SPA, **Salvar executa o s
 
 O documento agora registra os IDs do fluxo e do passo e a URL direta da configuração, quando disponíveis. Os prints são identificados como referência do comportamento esperado ou como evidência do defeito. Se só houver um print do cenário esperado, a falha fica descrita à parte, sem ser atribuída à imagem. O registro do chamado fica com o solicitante.
 
-A nova skill `spa-levantamento-evidencia` confirma na tela do SPA um comportamento indevido, reúne números e valores reais e preenche uma cópia do modelo "Especificação de manutenção" no Google Docs para o dev. Quando o caso puder ter erro em log, consulta o Errbit (https://errbit.coreplan.com.br/) em modo de leitura e registra a URL do erro ou "Não há". O rascunho é apresentado para confirmação antes de criar o documento.
+A nova skill `spa-levantamento-evidencia` confirma na tela do SPA um comportamento indevido, reúne números e valores reais e preenche uma cópia do modelo "Especificação de manutenção" no Google Docs para o dev. Quando o caso puder ter erro em log, consulta o Errbit, pela aba já aberta ou pelo endereço informado pelo usuário, em modo de leitura e registra a URL do erro ou "Não há". O rascunho é apresentado para confirmação antes de criar o documento.
 
 Exemplo: `$spa-support:spa-levantamento-evidencia` no Codex ou `/spa-support:spa-levantamento-evidencia` no Claude Code, descrevendo o comportamento observado.
 

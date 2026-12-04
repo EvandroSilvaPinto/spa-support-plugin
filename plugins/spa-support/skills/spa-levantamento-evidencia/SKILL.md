@@ -17,7 +17,7 @@ Confirma na tela do SPA o comportamento relatado, reúne evidências e preenche 
 
 Modelo (nunca editar o original): https://docs.google.com/document/d/1Bw3QjyIPRp5XUbr2m89v8DrcO6iEfIZnv9xREAyxTiU
 
-Errbit: https://errbit.coreplan.com.br/
+Errbit: o endereço não faz parte deste pacote. Use a aba do Errbit já aberta no Chrome ou o endereço informado pelo usuário nesta conversa.
 
 ## Escopo
 
@@ -42,7 +42,7 @@ Errbit: https://errbit.coreplan.com.br/
 **Quando consultar.** Consulte quando o caso puder deixar rastro: erro ou mensagem de falha na tela, tela em branco ou carregamento infinito, ação que não salva ou não grava, botão sem efeito, requisição que falha (HTTP 4xx/5xx no console ou na rede), integração externa, script/automação que não executou, ou dado que "some". Para defeito puramente visual ou de regra (contagem, ordem, texto), consulte apenas se houver erro visível, e registre "Não há" quando nada indicar exceção. Em caso de dúvida, faça a busca rápida abaixo; ela é de leitura.
 
 **Como consultar.**
-1. Abra https://errbit.coreplan.com.br/ no Chrome já autenticado do usuário. Se pedir login, peça que o usuário conclua; não leia nem digite credenciais.
+1. Use o Errbit no Chrome já autenticado do usuário, pela aba já aberta ou pelo endereço informado nesta conversa. Sem nenhum dos dois, peça o endereço ao usuário; não adivinhe nem deduza a partir do domínio do SPA. Se pedir login, peça que o usuário conclua; não leia nem digite credenciais.
 2. Escolha o app do cliente/ambiente correto (por exemplo o da procuradoria em questão). Se houver mais de um candidato, pergunte qual.
 3. Filtre pelo período da ocorrência (data e hora aproximadas informadas ou observadas, considerando o fuso) e procure por: mensagem de erro exibida, nome da classe/controller, rota ou ID do processo/passo. Mantenha apenas erros do mesmo período e contexto.
 4. Abra o erro correspondente e anote: título/classe, mensagem, local (arquivo:linha ou controller#action), quantidade de ocorrências, primeira e última ocorrência, ambiente, e a **URL do erro**. Não copie parâmetros, cookies, sessões nem dados pessoais de processos para o documento.
