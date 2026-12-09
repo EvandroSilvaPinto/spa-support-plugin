@@ -35,7 +35,7 @@ Um item por link, com a descrição da relação direta com o problema e a indic
 
 URL do erro com a relação com o problema, ou "Não há...", conforme a seção de Errbit da skill.
 
-## Dicas para preencher no Google Docs
+## Orientações para o usuário preencher no Google Docs
 
 - Copie o modelo e renomeie para algo relacionado ao erro (por exemplo, "Manutenção SPA - {resumo do defeito}"). Não edite o modelo.
 - O texto do Docs é desenhado em canvas: confira por capturas de tela. Para substituir um parágrafo, selecione com triplo clique, ou com Ctrl+Shift+Seta para cima em vários, e digite por cima.
@@ -43,5 +43,4 @@ URL do erro com a relação com o problema, ou "Não há...", conforme a seção
 - Evite Ctrl+A: apagou a cópia inteira em uma tentativa anterior (foi desfeito com Ctrl+Z).
 - Imagem: arraste o arquivo para o campo Imagem ou use Inserir → Imagem; confira que ficou no campo certo e sem cobrir texto.
 - Ao colar um link, confira se ficou clicável e na fonte do restante.
-- Se a aba do Chrome do grupo de ferramentas desaparecer, recrie o grupo e navegue de novo para o documento.
 - Ao final, confira se aparece o aviso "Leave site?" ao sair do documento e descarte alterações apenas se tiver certeza de que tudo foi salvo.

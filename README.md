@@ -2,7 +2,22 @@
 
 Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com quinze skills para configuração de fluxos, consultas por nome ou ID, movimentação de processos, responsável original, scripts e relatórios e levantamento de evidências para demandas de manutenção. Compatível com o empacotamento do Codex e do Claude Code.
 
-Não exige banco, Metabase, chave de API nem servidor MCP próprio. Os comandos usam sempre o SPA já aberto no navegador e sua sessão existente. As skills obtêm procuradoria, órgão e ambiente diretamente da aba aberta, sem pedir que o usuário forneça esses dados.
+As skills chamam o robô Python empacotado com o plugin para abrir o SPA no Google Chrome e executar as operações pelo perfil persistente do robô. Para habilitar a execução local, prepare o Python e o Chrome conforme o [guia do robô](plugins/spa-support/robo/USO.md).
+
+## Robô no Google Chrome — versão 0.9.3
+
+O Chrome é o navegador padrão do robô. Ele abre um perfil próprio no Windows e reaproveita a sessão entre chamadas. Use `--navegador msedge` para abrir o perfil próprio no Edge ou `--sessao-atual` para conectar o perfil já aberto pelo usuário. Quando o SPA exibe o seletor da área de trabalho na página inicial ou em `/workspace`, a rotina de mesa usa esse seletor e verifica qual usuário continua conectado. Para entrar como outra pessoa, use `entrar_como: true` com a rotina de mesa.
+
+- **Login padrão.** Cadastre usuário e senha uma vez em uma janela local. O Windows guarda a credencial e o robô a reutiliza quando precisa entrar pelo formulário de um endereço SPA autorizado, inclusive em Mato Grosso quando houver formulário próprio.
+- **Google.** O robô reconhece o botão «Entrar com a conta Google» da PGE-MT e inicia a entrada pelo Google quando o login padrão está indisponível. Se o Google exigir escolha de conta, senha ou verificação, conclua a etapa no navegador. O comando aceita `--login google` para escolher essa entrada quando os dois métodos estão disponíveis.
+- **Preferência por ambiente.** O comando `login-padrao --ambiente URL --login google` guarda o método para as próximas sessões daquele SPA. Ao omitir `--login` nesse comando, o robô informa o método configurado.
+- **Seleção da conta Google.** O método `google_auto` seleciona a conta já disponível no navegador quando o e-mail corresponde ao usuário cadastrado para aquele SPA e o robô encontra uma única opção correspondente. O Google pode exigir verificação adicional.
+- Em um perfil novo, o robô também informa o e-mail Google configurado na tela oficial de identificação.
+- Se a conta Google usa um e-mail diferente do usuário do SPA, cadastre o e-mail com `login-padrao --ambiente URL --login google_auto --conta-google EMAIL`.
+- Cadastre a senha específica da conta Google com `credencial-google-salvar --ambiente URL`. O robô guarda essa senha no Windows e a usa na etapa oficial de senha da conta confirmada. O Google pode exigir outras verificações.
+- **Aprovação.** A janela local usa as cores do SPA e apresenta o nome da ação, a sessão atual e o que será feito. Os dados e botões usam fonte de pelo menos 13 pontos. Alterações de campo exibem os valores atuais e propostos. Use **Autorizar** para executar ou **Cancelar** para encerrar a conferência. Consultas e login automático seguem direto.
+- As 15 skills informam qual rotina chamar. O robô fornece os parâmetros, o procedimento e as instruções de intervenção pelo comando orientacao. Cadastre uma URL do SPA com ambiente-salvar para reutilizá-la em futuras sessões.
+- O comando `sessao` devolve o usuário conectado, a mesa quando exibida e o ambiente. O comando `capacidades` lista as rotinas Python disponíveis. A [referência de comandos](plugins/spa-support/robo/USO.md) descreve parâmetros, resultados e etapas ainda assistidas pelas skills.
 
 ## Redundância de atributos em Origens (0.8.0)
 
@@ -141,7 +156,7 @@ Inicie uma nova sessão e use:
 /spa-support:spa-fluxos
 ```
 
-Para acessar o navegador, habilite a integração oficial Claude in Chrome com `/chrome` ou inicie `claude --chrome`. A extensão, autenticação e plano compatíveis são requisitos separados do plugin. Veja a [documentação oficial do Chrome](https://code.claude.com/docs/en/chrome).
+Para executar as rotinas Python a partir do Claude Code, use o terminal local e prepare o navegador pelo [guia do robô](plugins/spa-support/robo/USO.md).
 
 ## Codex
 

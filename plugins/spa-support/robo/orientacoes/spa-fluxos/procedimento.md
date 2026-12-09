@@ -1,0 +1,37 @@
+Use o contexto que o robô devolver da aba do SPA no Edge para a consulta ou a conferência da alteração.
+
+# SPA Fluxos
+
+Configure os fluxos do SPA Coreplan que o robô conseguir acessar no Edge. Trabalhe em português.
+
+## Entrada e conexão
+
+1. Execute `sessao` para identificar a aba, o domínio e o usuário. Confira o fluxo e o código pelo comando do robô. Não transfira IDs entre instalações.
+2. Se o robô retornar uma etapa de login ou autorização da conexão, peça ao usuário que a conclua no Edge. Retome executando `sessao`.
+3. Consulte [conexao-clients.md](references/conexao-clients.md) para conexão e [interface.md](references/interface.md) para interpretar os controles que o robô observou.
+
+## Escolha da operação
+
+| Pedido | Referência a ler |
+|---|---|
+| Explicar, mapear, comparar, diagnosticar | [operacoes.md](references/operacoes.md), seção Diagnóstico |
+| Criar ou editar passo/formulário | [operacoes.md](references/operacoes.md), seção Criar/editar |
+| Atores, tramitação ou distribuição | [regras-e-atores.md](references/regras-e-atores.md) |
+| Condições e próximos passos | [regras-e-atores.md](references/regras-e-atores.md) |
+| Duplicar passo ou clonar fluxo | [operacoes.md](references/operacoes.md), seção Duplicar |
+| Fases, variáveis, gatilhos, comunicação, recorrência | [interface.md](references/interface.md) e seção Dependências de [operacoes.md](references/operacoes.md) |
+
+## Contrato de trabalho
+
+- Determine origem, destino, resultado desejado e limites da alteração. Leia o estado atual antes de formular uma proposta. Faça perguntas apenas quando uma decisão necessária não puder ser resolvida pelas telas ou pelo pedido.
+- Registre um plano concreto com alvo, código, mudanças, atores executores, destinatários, condições, fases e dependências. Nas operações suportadas, use o comando de confirmação do robô para solicitar autorização ao usuário. Em operações sem cobertura, entregue o roteiro para execução manual pelo usuário.
+- Mudanças de acesso sensível, exclusão definitiva e demais ações sujeitas à confirmação seguem a política do host no momento da ação. Prepare primeiro o resultado revisável. Não amplie acesso de atores para contornar uma falha de roteamento.
+- **O modelador visual persiste criar, conectar, renomear, mover e excluir no fluxo real.** Não explore arrastando tarefas, criando conexões ou usando Ctrl+Z. Prefira formulários para alterações precisas. Não suponha que existe rascunho.
+- Altere somente o solicitado. Configurar um passo e executá-lo num processo são ações distintas. Não execute passos, peticionamentos, gatilhos ou rotinas em massa para testar configuração sem pedido específico. Não leia conteúdos de processos.
+- Não confunda opções disponíveis com selecionadas. Confira o estado selecionado dos controles e a identidade completa do objeto. Não escolha atores por semelhança de nome.
+- Após salvar, reabra o objeto e confira os valores persistidos, relações e novo código. Em timeout, procure o resultado antes de tentar criar outra vez. Salvar sem erro não demonstra execução funcional.
+- Entregue o que mudou, onde, como verificou e o que ficou pendente. Distinga **observado**, **proposto** e **não verificado**. Use capturas do estado final quando a ferramenta permitir, omitindo dados alheios à tarefa.
+
+## Conhecimento inicial
+
+Leia [exemplo-ficticio.md](references/exemplo-ficticio.md) para um caso didático sem dados de cliente. Os controles foram observados em SPA v84.3.3; configurações internas não integram o pacote público. Revalide na sessão atual: não trate exemplos como regras universais nem prometa cobertura integral de tipos ainda não inspecionados.

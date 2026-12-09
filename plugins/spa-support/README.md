@@ -4,7 +4,11 @@ Use a skill **spa-fluxos** para explicar e configurar fluxos do SPA Coreplan pel
 
 No Claude Code, invoque `/spa-support:spa-fluxos`. No Codex, use `$spa-support:spa-fluxos`. Defina o fluxo, o passo e o resultado desejado. A skill distingue análise de alteração e confere os valores persistidos depois de salvar.
 
-O navegador precisa estar conectado ao assistente e autenticado com a conta do suporte. No Claude Code, use a integração oficial Claude in Chrome com `/chrome` ou `claude --chrome`. Instalar este plugin não transporta login, não habilita permissões e não conecta banco ou MCP.
+As skills chamam `spa_robo.py`, executado pelo Python local. Use o [guia do robô](robo/USO.md) para preparar o Chrome e as dependências. O usuário cadastra uma credencial padrão no Windows, e o robô a usa nos endereços autorizados do SPA. O robô também inicia a entrada pelo Google quando a opção aparece e o login padrão está indisponível. A autorização da alteração automatizada é dada pelo usuário na janela local de conferência.
+
+As 15 skills informam qual rotina chamar. O robô fornece os parâmetros, o procedimento e as instruções de intervenção pelo comando orientacao. Cadastre uma URL do SPA com ambiente-salvar para reutilizá-la em futuras sessões.
+
+O robô abre um perfil persistente próprio do Chrome por padrão. Use `--navegador msedge` para o perfil próprio do Edge ou `--sessao-atual` para conectar o perfil já aberto pelo usuário.
 
 Os exemplos são fictícios. A profundidade da cópia nativa e os efeitos de salvar no SPA não foram testados durante a publicação. O modelador pode persistir ações imediatamente; altere apenas no escopo do pedido.
 

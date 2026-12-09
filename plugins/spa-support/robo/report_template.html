@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório SPA</title>
+<style>
+:root {
+  color-scheme: light; --paper: #f4f7fb; --surface: #fff; --ink: #30425e; --muted: #626970;
+  --line: #dce3ec; --field: #f8faff; --accent: #1769e0; --hover: #dfe6ef;
+  --gradient: linear-gradient(110deg, #0e3263, #1456a0 58%, #1776d2);
+  font: 13.5px/1.6 Roboto, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink) }
+header { background: var(--gradient); color: white; padding: 1.5rem 0 }
+.wrap { max-width: 84rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) }
+.brand { font-weight: 800; letter-spacing: .04em }
+.brand span { border: 1px solid currentColor; border-radius: 999px; padding: .15rem .6rem; margin-left: .6rem }
+h1 { margin: .55rem 0 .1rem; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.2 }
+p { margin: .3rem 0 }
+main.wrap { margin: 1.2rem auto }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; box-shadow: 0 3px 12px #16345412 }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-bottom: .85rem }
+label { display: grid; gap: .2rem; min-width: 8rem }
+button, select, input { font: inherit; min-height: 2.45rem; border: 1px solid var(--line); padding: .25rem .7rem; border-radius: 9px; color: inherit; background: var(--field) }
+button { cursor: pointer }
+button:hover { background: var(--hover) }
+button:disabled { cursor: default; opacity: .6 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+a { color: var(--accent) }
+.scroll { overflow: auto }
+table { width: 100%; border-collapse: collapse; text-align: left }
+th, td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; white-space: pre-wrap }
+th { background: var(--field) }
+th button { min-height: auto; border: 0; padding: .1rem; text-align: left }
+.notice { color: var(--muted) }
+nav { display: flex; align-items: center; gap: .75rem; margin-top: .7rem }
+details { padding: .6rem; border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; font-weight: 600 }
+details p { white-space: pre-wrap }
+[hidden] { display: none !important }
+footer { margin-top: .75rem; color: var(--muted) }
+@media (prefers-color-scheme:dark) {
+  :root { color-scheme: dark; --paper: #121b2a; --surface: #1b273a; --ink: #e5edfa; --muted: #b8c4d6;
+    --line: #3b4d65; --field: #182436; --accent: #83b8ff; --hover: #344965 }
+}
+@media print {
+  :root { color-scheme: light; --ink: #111; --accent: #1456a0; --muted: #333; --field: #fff }
+  header, body, .card { padding: 0; color: #111; background: white; box-shadow: none }
+  .controls, nav, footer { display: none }
+  .scroll { overflow: visible }
+  tr { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">SPA<span id="org" hidden></span></div>
+  <h1 id="title"></h1>
+  <p id="meta"></p>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <div class="controls">
+      <label>Busca<input id="search" type="search"></label>
+      <div id="filters" class="controls" style="margin-bottom:0"></div>
+      <button id="clear" type="button">Limpar filtros</button>
+      <button id="refresh" type="button">↻ Atualizar</button>
+      <span id="reference"></span>
+      <button id="csv" type="button">Exportar CSV</button>
+      <button id="print" type="button">Imprimir</button>
+    </div>
+    <p id="notice" class="notice" role="status"></p>
+    <p id="coverage" class="notice"></p>
+    <p id="visible" aria-live="polite"></p>
+    <div id="sections" hidden></div>
+    <div id="table" class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    <nav id="pager" aria-label="Páginas do relatório"><button id="prev" type="button">Anterior</button>
+      <span id="page"></span><button id="next" type="button">Próxima</button></nav>
+  </div>
+  <footer>O botão Atualizar recarrega este arquivo. Para refletir uma nova coleta do SPA, o arquivo precisa ser atualizado primeiro.</footer>
+</main>
+<script id="dados" type="application/json">{}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("dados").textContent);
+const {colunas: columns, registros: rows} = data;
+const sections = data.secoes;
+const norm = value => String(value).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+const key = "spa-relatorio:" + location.pathname;
+const origin = new URL(data.ambiente).origin;
+const format = new Intl.NumberFormat("pt-BR");
+const perPage = 50;
+const initial = {query: "", filters: {}, sort: -1, reverse: false, page: 1, open: []};
+let signature = 2166136261;
+for (const char of JSON.stringify(data)) signature = Math.imul(signature ^ char.codePointAt(0), 16777619);
+let state = {...initial};
+let shown = [];
+function restore() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch {}
+  try { if (location.hash) saved = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch {}
+  if (saved && typeof saved === "object") state = {...state, ...saved};
+  if (typeof state.query !== "string") state.query = "";
+  if (!state.filters || typeof state.filters !== "object") state.filters = {};
+  if (!Array.isArray(state.open)) state.open = [];
+  if (!Number.isInteger(state.sort) || state.sort < -1 || state.sort >= columns.length) state.sort = -1;
+}
+function persist(refresh = false) {
+  state.previous = refresh ? {date: data.referencia, signature} : null;
+  const json = JSON.stringify(state);
+  try { localStorage.setItem(key, json); } catch {}
+  try { history.replaceState(null, "", "#" + encodeURIComponent(json)); } catch {}
+}
+function sortValue(text, column) {
+  const localeDate = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(text);
+  const type = Object.hasOwn(data.tipos, columns[column]) ? data.tipos[columns[column]] : "";
+  if (type !== "text" && localeDate) {
+    const [, day, month, year, hour = "00", minute = "00", second = "00"] = localeDate;
+    return year + month + day + hour + minute + second;
+  }
+  if ((type === "date" || !type) && /^\d{4}-\d{2}-\d{2}/.test(text)) {
+    const value = Date.parse(text);
+    if (Number.isFinite(value)) return value;
+  }
+  if (type !== "text" && /^-?\d+(?:\.\d{3})*(?:,\d+)?$/.test(text)) {
+    return Number(text.replaceAll(".", "").replace(",", "."));
+  }
+  return text;
+}
+function appendCell(row, index, column) {
+  const cell = row.insertCell();
+  const text = rows[index][column];
+  const link = data.links[index]?.[column]?.[0];
+  let href;
+  try { const url = new URL(link); if (url.origin === origin && /^https?:$/.test(url.protocol)) href = url.href; } catch {}
+  if (href) {
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.textContent = text || "Abrir ficha";
+    cell.append(anchor);
+  } else { cell.textContent = text; }
+}
+function render(printAll = false) {
+  const query = norm(state.query).trim();
+  if (sections) {
+    let visible = 0;
+    sections.forEach((section, index) => {
+      const block = el("sections").children[index];
+      block.hidden = !norm(section.title + " " + section.text).includes(query);
+      block.open = printAll || Boolean(query) || state.open.includes(section.title);
+      if (!block.hidden) visible++;
+    });
+    el("visible").textContent = visible ? visible + " de " + sections.length + " seções"
+      : sections.length ? "Nenhuma seção corresponde à busca." : "O relatório está vazio.";
+    return;
+  }
+  shown = rows.map((row, index) => index).filter(index => {
+    const row = rows[index];
+    return data.filtros.every(name => !Object.hasOwn(state.filters, name) || row[columns.indexOf(name)] === state.filters[name])
+      && norm(row.join(" ")).includes(query);
+  });
+  columns.forEach((_, column) => {
+    const th = el("head").cells[column];
+    const active = state.sort === column;
+    th.setAttribute("aria-sort", active ? (state.reverse ? "descending" : "ascending") : "none");
+    th.firstChild.textContent = columns[column] + (active ? (state.reverse ? " ↓" : " ↑") : "");
+  });
+  if (state.sort >= 0) shown.sort((a, b) => {
+    const first = sortValue(rows[a][state.sort], state.sort);
+    const second = sortValue(rows[b][state.sort], state.sort);
+    const compared = typeof first === "number" && typeof second === "number"
+      ? first - second : String(first).localeCompare(String(second), "pt-BR", {numeric: true});
+    return state.reverse ? -compared : compared;
+  });
+  const last = Math.max(1, Math.ceil(shown.length / perPage));
+  state.page = Math.max(1, Math.min(last, Number(state.page) || 1));
+  el("body").replaceChildren();
+  const slice = printAll ? shown : shown.slice((state.page - 1) * perPage, state.page * perPage);
+  for (const index of slice) {
+    const row = el("body").insertRow();
+    columns.forEach((_, column) => appendCell(row, index, column));
+  }
+  el("visible").textContent = rows.length === 0 ? "A consulta está vazia." : shown.length === 0
+    ? "Nenhum registro corresponde aos filtros." : format.format(shown.length) + " de " + format.format(rows.length) + " registros";
+  el("page").textContent = state.page + " / " + last;
+  el("prev").disabled = state.page <= 1;
+  el("next").disabled = state.page >= last;
+  el("csv").disabled = !shown.length;
+}
+restore();
+document.title = data.titulo + " · SPA";
+el("title").textContent = data.titulo;
+el("org").textContent = data.orgao;
+el("org").hidden = !data.orgao;
+el("reference").textContent = data.referencia;
+el("meta").textContent = [data.fonte, data.ambiente, data.referencia,
+  sections ? format.format(sections.length) + " seções" : format.format(rows.length) + " registros"].filter(Boolean).join(" · ");
+const check = data.conferencia;
+const criteria = Object.entries(data.criterios).map(([field, value]) => field + " — " + value);
+el("coverage").textContent = [criteria.join(" · "), data.cobertura, ...check.notes].filter(Boolean).join(" ");
+const notice = [];
+if (state.previous) {
+  const unchanged = state.previous.date === data.referencia && state.previous.signature === signature;
+  notice.push(unchanged ? "Sem alterações desde " + state.previous.date + "." : "Dados atualizados.");
+}
+const controls = {};
+for (const name of data.filtros) {
+  const values = [...new Set(rows.map(row => row[columns.indexOf(name)]))].filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, "pt-BR", {numeric: true}));
+  if (Object.hasOwn(state.filters, name) && !values.includes(state.filters[name])) {
+    notice.push("Filtro removido: " + name + " (" + state.filters[name] + ").");
+    delete state.filters[name];
+  }
+  const label = document.createElement("label");
+  const select = document.createElement("select");
+  label.append(document.createTextNode(name), select);
+  select.add(new Option("Todos", ""));
+  for (const value of values) select.add(new Option(value, value));
+  select.value = Object.hasOwn(state.filters, name) ? state.filters[name] : "";
+  select.onchange = () => {
+    if (select.value) Object.defineProperty(state.filters, name, {value: select.value, enumerable: true, configurable: true});
+    else delete state.filters[name];
+    change();
+  };
+  el("filters").append(label);
+  Object.defineProperty(controls, name, {value: select, enumerable: true});
+}
+for (const name of Object.keys(state.filters)) {
+  if (!data.filtros.includes(name)) {
+    notice.push("Filtro removido: " + name + ".");
+    delete state.filters[name];
+  }
+}
+el("notice").textContent = notice.join(" ");
+if (sections) {
+  el("table").hidden = el("pager").hidden = el("csv").hidden = true;
+  el("sections").hidden = false;
+  for (const section of sections) {
+    const block = document.createElement("details");
+    const title = document.createElement("summary");
+    const content = document.createElement("p");
+    title.textContent = section.title;
+    content.textContent = section.text;
+    title.onclick = () => {
+      if (state.query.trim()) return;
+      state.open = block.open ? state.open.filter(name => name !== section.title) : [...state.open, section.title];
+      persist();
+    };
+    block.append(title, content);
+    el("sections").append(block);
+  }
+}
+function change(resetPage = true) {
+  if (resetPage) state.page = 1;
+  render();
+  persist();
+}
+columns.forEach((name, index) => {
+  const th = document.createElement("th");
+  const button = document.createElement("button");
+  th.scope = "col";
+  button.type = "button";
+  button.textContent = name;
+  button.onclick = () => {
+    state.reverse = state.sort === index && !state.reverse;
+    state.sort = index;
+    change();
+  };
+  th.append(button);
+  el("head").append(th);
+});
+el("search").value = state.query;
+el("search").oninput = () => { state.query = el("search").value; change(); };
+el("clear").onclick = () => {
+  state = {...initial, filters: {}};
+  el("search").value = "";
+  Object.values(controls).forEach(select => { select.value = ""; });
+  change();
+};
+el("prev").onclick = () => { state.page--; change(false); };
+el("next").onclick = () => { state.page++; change(false); };
+el("refresh").onclick = () => { persist(true); location.reload(); };
+el("print").onclick = () => window.print();
+window.addEventListener("beforeprint", () => render(true));
+window.addEventListener("afterprint", () => render());
+el("csv").onclick = () => {
+  const quote = value => {
+    const text = /^[\s]*[=+\-@]|^[\t\r]/.test(value) ? "'" + value : value;
+    return '"' + text.replaceAll('"', '""') + '"';
+  };
+  const csv = [columns, ...shown.map(index => rows[index])].map(row => row.map(quote).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {type: "text/csv;charset=utf-8"}));
+  const file = document.createElement("a");
+  file.href = url;
+  file.download = "relatorio-spa-filtrado.csv";
+  file.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+change(false);
+</script>
+</body>
+</html>

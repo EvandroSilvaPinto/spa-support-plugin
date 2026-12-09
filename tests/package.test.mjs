@@ -12,7 +12,7 @@ const json = async p => JSON.parse(await read(p));
 async function allFiles(dir) {
   const result = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (['.git', 'node_modules'].includes(entry.name)) continue;
+    if (['.git', 'node_modules', '.venv', '__pycache__', 'graphify-out'].includes(entry.name)) continue;
     const path = resolve(dir, entry.name);
     if (entry.isDirectory()) result.push(...await allFiles(path));
     else result.push(path);
@@ -24,7 +24,8 @@ test('both marketplaces resolve to the same plugin with matching identities', as
   const portable = await json('plugins/spa-support/plugin.json');
   const claude = await json('plugins/spa-support/.claude-plugin/plugin.json');
   assert.equal(portable.name, 'spa-support');
-  assert.equal(portable.version, '0.8.0');
+  assert.equal(portable.version, '0.9.3');
+  assert.equal(portable.version, (await json('package.json')).version);
   assert.equal(claude.name, portable.name);
   assert.equal(claude.version, portable.version);
   const codexMarket = await json('.agents/plugins/marketplace.json');
@@ -54,15 +55,15 @@ test('all published skills have a matching frontmatter name', async () => {
   }
 });
 
-test('all packaged skill reference links resolve within the plugin', async () => {
+test('all packaged skill and robot reference links resolve within the plugin', async () => {
   const skill = resolve(pluginRoot, 'skills');
-  const files = await allFiles(skill);
+  const files = [...await allFiles(skill), ...await allFiles(resolve(pluginRoot, 'robo'))];
   assert.ok(files.some(f => f.endsWith(`${sep}SKILL.md`)));
   for (const path of files) {
+    if (!path.endsWith('.md')) continue;
     const data = await readFile(path);
     const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
     assert.ok(!text.includes('\ufffd'), relative(root, path));
-    if (!path.endsWith('.md')) continue;
     for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) {
       if (/^[a-z]+:\/\//i.test(link) || link.startsWith('#')) continue;
       const target = resolve(dirname(path), link.split('#')[0]);
