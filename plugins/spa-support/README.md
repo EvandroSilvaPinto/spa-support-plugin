@@ -10,7 +10,7 @@ Os exemplos são fictícios. A profundidade da cópia nativa e os efeitos de sal
 
 Código, instalação e compatibilidade: [repositório SPA Support](https://github.com/EvandroSilvaPinto/spa-support-plugin).
 
-No Codex, confira as quatorze skills no seletor de skills ($). No Claude Code, procure os comandos com o prefixo /spa-support:. Para testar uma consulta, use $spa-support:spa-fluxo-por-id no Codex ou /spa-support:spa-fluxo-por-id no Claude Code e informe um código FLU conhecido.
+No Codex, confira as quinze skills no seletor de skills ($). No Claude Code, procure os comandos com o prefixo /spa-support:. Para testar uma consulta, use $spa-support:spa-fluxo-por-id no Codex ou /spa-support:spa-fluxo-por-id no Claude Code e informe um código FLU conhecido.
 
 As consultas disponíveis são spa-fluxo-por-nome, spa-fluxo-por-id, spa-passo-por-nome e spa-passo-por-id.
 
@@ -21,6 +21,10 @@ Use `$spa-support:spa-responsavel-original` no Codex ou `/spa-support:spa-respon
 ## Scripts em Novo processo → Ações
 
 Use `$spa-support:spa-script` no Codex ou `/spa-support:spa-script` no Claude Code. Envie o texto do script e, se desejar, a referência em **Script de**, a data e a hora. Depois de preencher, o assistente apresenta as opções da tela para você escolher como concluir.
+
+## Redundância de atributos em Origens (0.8.0)
+
+No Codex, use `$spa-support:spa-redundancia-atributo`. No Claude Code, use `/spa-support:spa-redundancia-atributo`. A skill consulta Origens, confere a equivalência das variáveis de negócio e sugere substituir referências redundantes. O HTML compacto abre na tabela **Referências por fluxo**, com busca, filtros e exportação CSV.
 
 ## Relatórios
 

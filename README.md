@@ -1,8 +1,12 @@
 # SPA Support
 
-Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com quatorze skills para configuração de fluxos, consultas por nome ou ID, movimentação de processos, responsável original, scripts e relatórios e levantamento de evidências para demandas de manutenção. Compatível com o empacotamento do Codex e do Claude Code.
+Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com quinze skills para configuração de fluxos, consultas por nome ou ID, movimentação de processos, responsável original, scripts e relatórios e levantamento de evidências para demandas de manutenção. Compatível com o empacotamento do Codex e do Claude Code.
 
 Não exige banco, Metabase, chave de API nem servidor MCP próprio. Os comandos usam sempre o SPA já aberto no navegador e sua sessão existente. As skills obtêm procuradoria, órgão e ambiente diretamente da aba aberta, sem pedir que o usuário forneça esses dados.
+
+## Redundância de atributos em Origens (0.8.0)
+
+No Codex, use `$spa-support:spa-redundancia-atributo`. No Claude Code, use `/spa-support:spa-redundancia-atributo`. A skill consulta Origens, confere a equivalência das variáveis de negócio e sugere substituir referências redundantes. O HTML compacto abre na tabela **Referências por fluxo**, com busca, filtros e exportação CSV.
 
 ## Endereço do Errbit — versão 0.7.3
 
@@ -88,6 +92,7 @@ Exemplos no Codex: `$spa-support:spa-pessoa-por-nome` seguido do nome, `$spa-sup
 
 | Pedido | Skill |
 | --- | --- |
+| Revise Origens e proponha substituir atributos redundantes por variáveis de negócio. | `spa-redundancia-atributo` |
 | Gere ou atualize um relatório do SPA usando os filtros da consulta. | `spa-relatorio` |
 
 Exemplo no Codex com uma consulta de processos aberta

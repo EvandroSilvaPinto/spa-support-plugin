@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redundância de atributos em Origens | SPA</title>
+<style>
+:root { color-scheme:light; --ink:#18243d; --muted:#515f75; --line:#dbe2ee; --surface:#fff; --accent:#284eb1; --paper:#f3f6fc; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 "Segoe UI",system-ui,sans-serif; }
+.wrap { width:min(1480px, calc(100% - 3rem)); margin-inline:auto; }
+.hero { background:linear-gradient(120deg,#132443,#233b71); color:white; padding:2.7rem 0 1.65rem; }
+.hero p { margin:.35rem 0; color:#d8e2fb; }
+h1,h2,p { margin-top:0; }
+h1 { font-size:clamp(2rem,5vw,3.25rem); letter-spacing:-.045em; line-height:1.1; margin:.6rem 0 .75rem; }
+h2 { font-size:1.28rem; letter-spacing:-.02em; margin-bottom:.35rem; }
+nav { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; padding-top:1rem; margin-top:1.5rem; border-top:1px solid #ffffff35; }
+nav a { color:white; text-underline-offset:4px; }
+main { padding:1.4rem 0 2.6rem; }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.85rem; margin:0 0 1rem; }
+.metric { display:flex; flex-direction:column; align-items:flex-start; color:var(--ink); text-align:left; background:var(--surface); border:1px solid var(--line); border-top:3px solid #7a9beb; border-radius:12px; padding:1rem; min-height:6rem; }
+.metric strong { font-size:2rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.metric span { margin-top:.35rem; color:var(--muted); }
+button.metric { border-top-color:var(--accent); }
+section,details { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1.15rem; margin-bottom:1rem; }
+.notes p:last-child,section p:last-child { margin-bottom:0; }
+.notes { border-left:4px solid #a56c22; }
+.muted,#count { color:var(--muted); }
+.controls { display:grid; grid-template-columns:minmax(11rem,1fr) minmax(12rem,1fr) minmax(12rem, auto) auto auto; align-items:end; gap:.7rem; margin:1rem 0; }
+label { display:grid; gap:.25rem; font-weight:600; min-width:0; }
+input,select,button { color:var(--ink); background:white; border:1px solid #aebbd1; border-radius:7px; font:inherit; padding:.52rem .66rem; min-width:0; }
+button { cursor:pointer; } button:hover { background:#eaf0ff; } button:disabled { opacity:.55; cursor:default; }
+#csv { color:white; background:var(--accent); border-color:var(--accent); } #csv:hover { background:#203f94; }
+:focus-visible { outline:3px solid #6588e3; outline-offset:2px; }
+.table { overflow:auto; border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; min-width:720px; }
+td,th { text-align:left; vertical-align:top; padding:.63rem .75rem; border-bottom:1px solid var(--line); }
+th { background:#edf2fc; white-space:nowrap; }
+th button { border:0; background:transparent; border-radius:4px; padding:0; font-weight:700; }
+th[aria-sort="ascending"] button::after { content:" ↑"; } th[aria-sort="descending"] button::after { content:" ↓"; }
+tbody tr:nth-child(even) { background:#f8faff; } tbody tr:hover { background:#eef3ff; }
+tbody tr:last-child td { border-bottom:0; }
+a { color:#2348a0; text-underline-offset:3px; }
+.status { display:inline-block; border-radius:6px; padding:.2rem .44rem; line-height:1.35; font-size:.86rem; color:#37445a; background:#edf1f7; }
+.status.done { color:#155048; background:#dff4ee; } .status.review { color:#69440c; background:#fff1d2; }
+summary { cursor:pointer; font-weight:700; } details[open] summary { margin-bottom:.75rem; }
+footer { color:var(--muted); font-size:.9rem; }
+@media(max-width:1000px) { .controls { grid-template-columns:repeat(2,minmax(0,1fr)); } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { .wrap { width:calc(100% - 1.25rem); } .controls { grid-template-columns:1fr; } .metrics { gap:.5rem; } .metric,section,details { padding:.75rem; } }
+@media print { body,.hero,th { background:white; color:#111; } .hero p { color:#222; } .hero { padding:0; } .wrap { width:100%; } nav,.controls { display:none; } section,details,.metric,.table { border:0; padding:0; } .table { overflow:visible; } table { min-width:0; font-size:9pt; } tr { break-inside:avoid; } }
+
+:root{--paper:#f4f7fb;--surface:#fff;--ink:#30425e;--muted:#747a80;--line:#dce3ec;--accent:#1769e0;--field:#f8faff;--focus:#77aaf0;--ring:rgba(23,105,224,.2);--secondary:#eef2f7;--secondary-text:#59677c;--hover:#dfe6ef;--outline:#aeb9c8;--placeholder:#8793a7;--header:linear-gradient(110deg,#0e3263 0%,#1456a0 58%,#1776d2 100%);--row:#f8faff}
+body{font:13.5px/1.55 Roboto,sans-serif}
+.hero{background:var(--header)}
+.brand{display:flex;align-items:center;gap:.65rem}.brand strong{font-size:1.4rem}.brand span{border:1px solid #ffffff75;border-radius:999px;padding:.15rem .65rem}
+section,details,.metric{box-shadow:0 3px 14px #0e32630b}
+input,select{background:var(--field);border-color:var(--line)}input::placeholder{color:var(--placeholder)}
+button{border-radius:9px;border-color:var(--outline);background:var(--secondary);color:var(--secondary-text)}
+button:hover,#csv:hover{background:var(--hover);color:var(--ink)}
+button.metric{background:var(--surface);color:var(--ink)}
+button.metric:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--focus);box-shadow:0 0 0 4px var(--ring);outline-offset:1px}
+a{color:var(--accent)}th,tbody tr:nth-child(even){background:var(--row)}
+tbody tr:hover{background:var(--secondary)}
+.refresh{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.8rem 0;color:var(--muted)}
+#notice{background:var(--secondary);border-radius:9px;padding:.5rem .75rem}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#121b2a;--surface:#1b273a;--ink:#e5edfa;--muted:#b4c0d2;--line:#3b4d65;--accent:#83b8ff;--field:#182436;--secondary:#293b52;--secondary-text:#d2deee;--hover:#344965;--outline:#526783;--placeholder:#a6b5cb;--row:#233149}#csv{color:#102239}}
+@media print{:root{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#111;--muted:#333;--row:#fff;--line:#bbc3cf}.hero{background:white;color:#111}.brand span{border-color:#9aa4b4}.refresh,#notice{display:none!important}section,details,.metric{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="brand"><strong>SPA</strong><span id="orgao"></span></div>
+  <h1>Redundância de atributos em Origens</h1>
+  <p id="contexto"></p>
+</div></header>
+<main class="wrap">
+  <section id="referencias" aria-labelledby="titulo-referencias">
+    <h2 id="titulo-referencias">Referências por fluxo</h2>
+    <div class="controls">
+      <label>Buscar<input id="query" type="search" placeholder="Atributo, código ou variável"></label>
+      <label>Fluxo<select id="flow"><option value="">Todos</option></select></label>
+      <label>Situação<select id="status"><option value="">Todas</option></select></label>
+    </div>
+    <div class="refresh">
+      <button type="button" id="refresh">↻ Atualizar</button>
+      <button type="button" id="clear">Limpar filtros</button>
+      <button type="button" id="csv">Exportar CSV</button>
+      <button type="button" id="print">Imprimir</button>
+      <span id="referencia"></span>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <p id="count" aria-live="polite"></p>
+    <div class="table" tabindex="0" aria-label="Tabela de referências"><table><thead><tr id="columns"></tr></thead><tbody id="results"></tbody></table></div>
+    <div id="pager" class="refresh"><button type="button" id="prev">Anterior</button><span id="page"></span><button type="button" id="next">Próxima</button></div>
+  </section>
+  <footer>Atualizar recarrega este arquivo e preserva os filtros. Novas consultas ao SPA exigem uma nova coleta.</footer>
+</main>
+<script id="dados" type="application/json">{"fonte":"","orgao":"","ambiente":"","referencia":"","cobertura":"","registros":[]}</script>
+<script>
+const coleta=JSON.parse(document.getElementById('dados').textContent);
+const records=coleta.registros;
+const labels = ['Fluxo','Atributo do fluxo','Referência em Origens','Variável de negócio','Situação','Proposta ou evidência'];
+const get = id => document.getElementById(id);
+const cols = row => [...row.slice(0,5),row[6] || ''];
+const format = new Intl.NumberFormat('pt-BR');
+const site = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(coleta.ambiente) ? coleta.ambiente : '';
+get('orgao').textContent=coleta.orgao;
+get('contexto').textContent=[coleta.fonte,coleta.ambiente,coleta.cobertura,format.format(records.length)+' referências'].filter(Boolean).join(' · ');
+get('referencia').textContent=coleta.referencia;
+for (const [id,index] of [['flow',0],['status',4]]) {
+  for (const value of [...new Set(records.map(row=>row[index]))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}))) {
+    get(id).add(new Option(value,value));
+  }
+}
+const collator = new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+let column = 0, direction = 1, visible = [];
+
+const key='spa-relatorio:redundancia-atributo:'+location.pathname;
+const pageSize=75;
+let currentPage=1, restore={}, notices=[];
+const signature=JSON.stringify(coleta);
+try{restore=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+try{if(location.hash.startsWith('#estado='))restore=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch{}
+function persist(refresh=false){
+  const state={query:get('query').value,flow:get('flow').value,status:get('status').value,column,direction,currentPage,
+    reference:coleta.referencia,total:records.length,
+    ...(refresh?{refresh:true,signature}:{})};
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+  const backup={...state};
+  if(backup.signature)backup.signature=hash(signature);
+  try{history.replaceState(null,'','#estado='+encodeURIComponent(JSON.stringify(backup)))}catch{}
+}
+function hash(text){
+  let value=2166136261;
+  for(const character of text)value=Math.imul(value^character.codePointAt(0),16777619);
+  return value.toString(36);
+}
+get('query').value=typeof restore.query==='string'?restore.query:'';
+for(const id of ['flow','status']){
+  if(typeof restore[id]!=='string')continue;
+  if([...get(id).options].some(o=>o.value===restore[id]))get(id).value=restore[id];
+  else notices.push('Filtro removido: '+restore[id]);
+}
+if(Number.isInteger(restore.column)&&restore.column>=0&&restore.column<labels.length)column=restore.column;
+if(restore.direction===-1)direction=-1;
+if(Number.isInteger(restore.currentPage)&&restore.currentPage>0)currentPage=restore.currentPage;
+if(restore.refresh){
+  const same=restore.reference===coleta.referencia&&restore.total===records.length&&[signature,hash(signature)].includes(restore.signature);
+  notices.unshift(same?'Sem alterações desde '+restore.reference+'.':'Dados atualizados.');
+}
+get('notice').textContent=notices.join(' ');
+get('notice').hidden=!notices.length;
+
+const headers=labels.map((label,index)=>{
+  const cell=document.createElement('th');
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>{
+    direction = column===index ? -direction : 1;
+    column=index;
+    currentPage=1;
+    render();
+  };
+  cell.append(button);
+  get('columns').append(cell);
+  return cell;
+});
+function render(){
+  const query = normalize(get('query').value.trim());
+  const flow = get('flow').value;
+  const status = get('status').value;
+  visible=records.filter(row=>(!flow||row[0]===flow)&&(!status||row[4]===status)&&normalize(cols(row).join(' ')).includes(query));
+  visible.sort((a,b)=>direction*collator.compare(cols(a)[column],cols(b)[column]));
+  headers.forEach((header,index)=>header.setAttribute('aria-sort',index===column?(direction===1?'ascending':'descending'):'none'));
+  const body=get('results');
+  body.replaceChildren();
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize));
+  currentPage=Math.min(currentPage,pages);
+  get('page').textContent='Página '+currentPage+' de '+pages;
+  get('prev').disabled=currentPage===1;
+  get('next').disabled=currentPage===pages;
+  get('pager').hidden=!visible.length;
+  for(const row of visible.slice((currentPage-1)*pageSize,currentPage*pageSize)){
+    const tr=body.insertRow();
+    cols(row).forEach((value,index)=>{
+      const cell=tr.insertCell();
+      const flowId=row[0].match(/^FLU(\d+)/)?.[1];
+      if(site&&((index===0&&flowId)||(index===2&&/^\d+$/.test(row[5])))){
+        const link=document.createElement('a');
+        link.href=site+(index===0?'/flows/'+Number(flowId):'/step_attributes/'+row[5]+'/edit');
+        link.textContent=value;
+        cell.append(link);
+      } else if(index===4){
+        const badge=document.createElement('span');
+        badge.className='status '+(value.startsWith('Removida')?'done':value.startsWith('Variável')?'review':'neutral');
+        badge.textContent=value;
+        cell.append(badge);
+      } else cell.textContent=value;
+    });
+  }
+  get('count').textContent=visible.length ? visible.length+' de '+records.length+' referências exibidas' : records.length ? 'Nenhuma referência corresponde aos filtros.' : 'A consulta não retornou referências.';
+  get('csv').disabled=!visible.length;
+  persist();
+}
+const refilter=()=>{currentPage=1;render()};
+get('query').oninput=refilter;
+get('flow').onchange=refilter;
+get('status').onchange=refilter;
+get('clear').onclick=()=>{
+  for(const id of ['query','flow','status'])get(id).value='';
+  column=0;direction=1;refilter();
+};
+get('refresh').onclick=()=>{persist(true);location.reload()};
+get('prev').onclick=()=>{currentPage--;render()};
+get('next').onclick=()=>{currentPage++;render()};
+get('print').onclick=()=>window.print();
+get('csv').onclick=()=>{
+  const quote=value=>'"'+(/^[\s]*[=+@-]/.test(value)?"'"+value:value).replaceAll('"','""')+'"';
+  const csv=[labels,...visible.map(row=>cols(row))].map(row=>row.map(quote).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  const download=document.createElement('a');
+  download.href=url;
+  download.download='origens-spa-filtradas.csv';
+  download.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script>
+</body>
+</html>
