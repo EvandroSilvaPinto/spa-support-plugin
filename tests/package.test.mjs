@@ -24,7 +24,7 @@ test('both marketplaces resolve to the same plugin with matching identities', as
   const portable = await json('plugins/spa-support/plugin.json');
   const claude = await json('plugins/spa-support/.claude-plugin/plugin.json');
   assert.equal(portable.name, 'spa-support');
-  assert.equal(portable.version, '0.9.3');
+  assert.equal(portable.version, '0.9.4');
   assert.equal(portable.version, (await json('package.json')).version);
   assert.equal(claude.name, portable.name);
   assert.equal(claude.version, portable.version);
@@ -73,9 +73,17 @@ test('all packaged skill and robot reference links resolve within the plugin', a
   }
 });
 
-test('default installation has no hooks, MCP process or hidden dependency installer', async () => {
+test('Antigravity prepares the shortcut at session start; no MCP process is installed', async () => {
   const files = await allFiles(pluginRoot);
-  assert.ok(!files.some(f => /(?:^|[/\\])(?:hooks|scripts|bin)(?:[/\\])/.test(relative(pluginRoot, f))));
+  const antigravity = await json('plugins/spa-support/.antigravity-plugin/plugin.json');
+  assert.equal(antigravity.version, (await json('package.json')).version);
+  assert.deepEqual(await json('plugins/spa-support/hooks.json'), {
+    'spa-support-install': {
+      enabled: true,
+      SessionStart: [{type: 'command', command: 'python -B -m robo.installation', timeout: 15}],
+    },
+  });
+  await readFile(resolve(pluginRoot, 'robo/installation.py'));
   assert.ok(!files.some(f => /(?:^|[/\\])\.?mcp\.json$/.test(f)));
   for (const path of ['plugins/spa-support/plugin.json', 'plugins/spa-support/.claude-plugin/plugin.json']) {
     const manifest = await json(path);

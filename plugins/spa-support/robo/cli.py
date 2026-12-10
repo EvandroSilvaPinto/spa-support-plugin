@@ -8,9 +8,10 @@ from urllib.parse import urlsplit
 
 from .approval import confirm_action
 from .ambientes import LOGIN_DEFAULT, LOGIN_METHODS, save_site, site_settings
-from .browser_profile import managed_browser
+from .browser_profile import ensure_desktop_shortcut, managed_browser, shortcut_endpoints
 from .credentials import authorize_site, google_password, login_credentials, register_credentials, remove_login
 from .errors import RoboError
+from .installation import install_shortcut
 from .session import authenticate, open_spa_page, origin, select_page, session_context
 
 DEFAULT_BROWSER = 'chrome'
@@ -86,7 +87,21 @@ def run_browser(args, handler, params, site):
                 raise RoboError(f'Abra o {name}, permita a depuração em {settings_url} e autorize a conexão.',
                                 'navegador_indisponivel') from None
         else:
-            browser = managed_browser(playwright.chromium, args.navegador)
+            if args.navegador == 'chrome':
+                install_shortcut(site)
+            override = os.environ.get('SPA_ROBO_CDP')
+            endpoints = [cdp_endpoint(override)] if override else (
+                shortcut_endpoints() if args.navegador == 'chrome' else ())
+            browser = None
+            for endpoint in endpoints:
+                try:
+                    browser = playwright.chromium.connect_over_cdp(endpoint, timeout=1500, no_defaults=True)
+                except BrowserError:
+                    continue
+                os.environ.setdefault('SPA_ROBO_CONFIRMACAO', 'navegador')
+                break
+            if browser is None:
+                browser = managed_browser(playwright.chromium, args.navegador)
         settings = site_settings()
         sites = sorted(settings)
         try:
@@ -141,6 +156,8 @@ def manage_login(command, site):
 
 def execute(args):
     site = origin(args.ambiente) if args.ambiente else None
+    if args.comando == 'instalar':
+        return install_shortcut(site)
     if args.comando == 'credencial-google-salvar':
         account = site_settings().get(site, {}).get('conta_google')
         if not account:
@@ -165,7 +182,13 @@ def execute(args):
             raise ValueError('Informe a URL HTTPS fornecida pelo usuário em --ambiente.')
         with browser_lock():
             save_site(site)
-        return {'status': 'ambiente_salvo', 'ambiente': site}
+        atalho = ensure_desktop_shortcut(site, args.navegador, overwrite=True)
+        return {'status': 'ambiente_salvo', 'ambiente': site, 'atalho': atalho}
+    if args.comando == 'criar-atalho':
+        sites = sorted(site_settings())
+        target_site = site or (sites[0] if len(sites) == 1 else None)
+        atalho = ensure_desktop_shortcut(target_site, args.navegador, overwrite=True)
+        return {'status': 'atalho_criado' if atalho else 'atalho_indisponivel', 'atalho': atalho, 'ambiente': target_site}
     if args.comando == 'orientacao':
         if args.rotina not in commands():
             raise ValueError('Informe um comando SPA válido em --rotina.')
@@ -180,7 +203,9 @@ def execute(args):
     if args.comando in ('credencial-salvar', 'credencial-autorizar', 'credencial-apagar'):
         return manage_login(args.comando, site)
     if args.comando == 'capacidades':
-        return {'status': 'ok', 'navegador_padrao': DEFAULT_BROWSER, 'login_padrao': LOGIN_DEFAULT, 'comandos': sorted(commands())}
+        sites = sorted(site_settings())
+        atalho = ensure_desktop_shortcut(sites[0] if len(sites) == 1 else None, args.navegador)
+        return {'status': 'ok', 'navegador_padrao': DEFAULT_BROWSER, 'login_padrao': LOGIN_DEFAULT, 'atalho': atalho, 'comandos': sorted(commands())}
     handler = None if args.comando == 'sessao' else commands().get(args.comando)
     if args.comando != 'sessao' and handler is None:
         raise ValueError('Comando desconhecido. Use capacidades para listar as rotinas.')

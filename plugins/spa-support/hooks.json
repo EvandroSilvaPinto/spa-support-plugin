@@ -1,0 +1,12 @@
+{
+  "spa-support-install": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python -B -m robo.installation",
+        "timeout": 15
+      }
+    ]
+  }
+}

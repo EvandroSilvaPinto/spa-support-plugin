@@ -1,3 +1,7 @@
+import ctypes
+import html
+import os
+
 from .errors import RoboError
 
 
@@ -121,15 +125,145 @@ def draw_header(canvas, width, height, brand, heading, brand_font, headline):
     canvas.create_text(16, 30, text=heading, anchor='nw', font=headline, fill='#ffffff')
 
 
-def confirm_action(title, context, details):
+def is_isolated_desktop():
+    """Detecta se o processo roda em um desktop Windows isolado (ex.: exebox)."""
+    if os.name != 'nt':
+        return False
+
+    class StartupInfo(ctypes.Structure):
+        _fields_ = [
+            ('cb', ctypes.c_uint32), ('lpReserved', ctypes.c_void_p),
+            ('lpDesktop', ctypes.c_wchar_p), ('lpTitle', ctypes.c_wchar_p),
+            ('dwX', ctypes.c_uint32), ('dwY', ctypes.c_uint32),
+            ('dwXSize', ctypes.c_uint32), ('dwYSize', ctypes.c_uint32),
+            ('dwXCountChars', ctypes.c_uint32), ('dwYCountChars', ctypes.c_uint32),
+            ('dwFillAttribute', ctypes.c_uint32), ('dwFlags', ctypes.c_uint32),
+            ('wShowWindow', ctypes.c_uint16), ('cbReserved2', ctypes.c_uint16),
+            ('lpReserved2', ctypes.c_void_p), ('hStdInput', ctypes.c_void_p),
+            ('hStdOutput', ctypes.c_void_p), ('hStdError', ctypes.c_void_p),
+        ]
+
+    info = StartupInfo()
+    info.cb = ctypes.sizeof(StartupInfo)
+    ctypes.windll.kernel32.GetStartupInfoW(ctypes.byref(info))
+    desktop = (info.lpDesktop or '').casefold()
+    return desktop.startswith('exebox-')
+
+
+def build_confirmation_html(heading, brand, sections):
+    """Monta a página HTML autocontida para confirmação no navegador."""
+    section_blocks = []
+    for section_title, rows in sections:
+        row_items = []
+        for depth, label, value in rows:
+            indent = 16 * depth
+            label_html = f'<span class="label">{html.escape(label)}</span> ' if label else ''
+            value_html = f'<span class="val">{html.escape(value)}</span>' if value is not None else ''
+            row_items.append(f'<div class="row" style="padding-left:{indent}px">{label_html}{value_html}</div>')
+        section_blocks.append(
+            f'<section><h2>{html.escape(section_title)}</h2>{"".join(row_items)}</section>'
+        )
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SPA Support — {html.escape(heading)}</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: {SPA_PAPER}; color: {SPA_INK}; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }}
+  .card {{ width: 100%; max-width: 680px; background: #fff; border: 1px solid #dce3ec; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 32px rgba(14, 50, 99, 0.12); }}
+  header {{ background: linear-gradient(90deg, {SPA_HEADER_COLORS[0]}, {SPA_HEADER_COLORS[1]} 58%, {SPA_HEADER_COLORS[2]}); color: #fff; padding: 14px 20px 16px; }}
+  .brand {{ font-size: 12px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.92; margin-bottom: 4px; }}
+  h1 {{ margin: 0; font-size: 22px; font-weight: 700; }}
+  main {{ padding: 16px 20px; max-height: 62vh; overflow-y: auto; }}
+  section {{ margin-bottom: 14px; }}
+  section:last-child {{ margin-bottom: 0; }}
+  h2 {{ margin: 0 0 6px; font-size: 14px; color: {SPA_HEADER_COLORS[0]}; border-bottom: 1px solid #eef2f7; padding-bottom: 4px; }}
+  .row {{ font-size: 14px; line-height: 1.5; margin: 3px 0; }}
+  .label {{ font-weight: 600; }}
+  footer {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: {SPA_PAPER}; border-top: 1px solid #dce3ec; }}
+  .timer {{ font-size: 13px; color: {SPA_INK}; }}
+  .actions {{ display: flex; gap: 8px; }}
+  button {{ font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #aeb9c8; background: #eef2f7; color: {SPA_INK}; }}
+  button:hover {{ background: #dfe6ef; }}
+  button.primary {{ background: {SPA_BLUE}; border-color: {SPA_BLUE}; color: #fff; }}
+  button.primary:hover {{ background: #1456a0; }}
+</style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <div class="brand">{html.escape(brand)}</div>
+      <h1>{html.escape(heading)}</h1>
+    </header>
+    <main>{"".join(section_blocks)}</main>
+    <footer>
+      <span class="timer" id="timer">Esta aba fecha após 3 minutos.</span>
+      <div class="actions">
+        <button type="button" id="cancel">Cancelar</button>
+        <button type="button" id="approve" class="primary">Autorizar</button>
+      </div>
+    </footer>
+  </div>
+  <script>
+    window.__spaDecision = null;
+    document.getElementById('approve').addEventListener('click', () => {{ window.__spaDecision = true; }});
+    document.getElementById('cancel').addEventListener('click', () => {{ window.__spaDecision = false; }});
+    document.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') window.__spaDecision = false; }});
+    let left = 180;
+    const timer = document.getElementById('timer');
+    const tick = setInterval(() => {{
+      left -= 1;
+      if (left <= 0) {{ clearInterval(tick); window.__spaDecision = false; return; }}
+      const m = Math.floor(left / 60), s = String(left % 60).padStart(2, '0');
+      timer.textContent = `Prazo restante: ${{m}}:${{s}}`;
+    }}, 1000);
+  </script>
+</body>
+</html>"""
+
+
+def confirm_in_browser(page, title, context, details):
+    """Abre uma aba de confirmação no mesmo navegador da sessão CDP."""
+    from playwright.sync_api import Error as BrowserError
+
+    heading, sections = present_confirmation(title, context, details)
+    org = context.get('orgao')
+    brand = f'SPA  ·  {org}' if org else 'SPA'
+    dialog_page = page.context.new_page()
+    try:
+        dialog_page.set_content(build_confirmation_html(heading, brand, sections), wait_until='domcontentloaded')
+        dialog_page.bring_to_front()
+        dialog_page.wait_for_function('() => window.__spaDecision !== null', timeout=182_000)
+        return bool(dialog_page.evaluate('() => window.__spaDecision === true'))
+    except BrowserError:
+        return False
+    finally:
+        try:
+            if not dialog_page.is_closed():
+                dialog_page.close()
+        except BrowserError:
+            pass
+        try:
+            page.bring_to_front()
+        except BrowserError:
+            pass
+
+
+def confirm_action(title, context, details, page=None):
     import tkinter as tk
     from tkinter import font
     from tkinter import ttk
     from tkinter.scrolledtext import ScrolledText
 
+    if page is not None and (is_isolated_desktop() or os.environ.get('SPA_ROBO_CONFIRMACAO') == 'navegador'):
+        return confirm_in_browser(page, title, context, details)
+
     try:
         window = tk.Tk()
     except tk.TclError:
+        if page is not None:
+            return confirm_in_browser(page, title, context, details)
         raise RoboError('Abra o robô no desktop para o usuário conferir e autorizar.', 'confirmacao_indisponivel') from None
     heading, sections = present_confirmation(title, context, details)
     window.title(f'SPA Support — {heading}')

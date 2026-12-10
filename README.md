@@ -4,7 +4,11 @@ Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do nav
 
 As skills chamam o robô Python empacotado com o plugin para abrir o SPA no Google Chrome e executar as operações pelo perfil persistente do robô. Para habilitar a execução local, prepare o Python e o Chrome conforme o [guia do robô](plugins/spa-support/robo/USO.md).
 
-## Robô no Google Chrome — versão 0.9.3
+## Robô no Google Chrome — versão 0.9.4
+
+O plugin prepara o atalho **SPA Chrome (Robô)** na Área de Trabalho do Windows. No Antigravity, o atalho é criado no primeiro chat com o plugin habilitado. Para criá-lo durante uma instalação local, execute `python spa_robo.py instalar` na pasta do plugin.
+
+O atalho usa um perfil exclusivo do Chrome. O robô encontra esse Chrome pela conexão local na porta 9222 e exibe as confirmações em uma aba. Quando o Chrome do atalho está fechado, o robô abre o perfil gerenciado.
 
 O Chrome é o navegador padrão do robô. Ele abre um perfil próprio no Windows e reaproveita a sessão entre chamadas. Use `--navegador msedge` para abrir o perfil próprio no Edge ou `--sessao-atual` para conectar o perfil já aberto pelo usuário. Quando o SPA exibe o seletor da área de trabalho na página inicial ou em `/workspace`, a rotina de mesa usa esse seletor e verifica qual usuário continua conectado. Para entrar como outra pessoa, use `entrar_como: true` com a rotina de mesa.
 

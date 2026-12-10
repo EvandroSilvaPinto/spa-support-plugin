@@ -1,6 +1,6 @@
 # Compatibilidade de distribuição
 
-## Robô Python no Chrome e Edge — versão 0.9.3
+## Robô Python no Chrome e Edge — versão 0.9.4
 
 Os quinze pontos de entrada podem ser listados por `python plugins/spa-support/spa_robo.py capacidades`. Os testes de distribuição preservam a correspondência entre os catálogos Codex e Claude Code e os nomes das skills. Os testes Python exercitam o contrato da CLI, o cofre de credenciais do Windows e as rotinas de navegação com dados fictícios. O Chrome é o navegador padrão. O Edge pode ser selecionado pela opção `--navegador msedge`.
 
@@ -24,7 +24,7 @@ Versão do plugin: 0.4.0. Verificação do pacote: 10/11/2026.
 | Navegação SPA | Controles observados previamente; alterações reais de fluxo não executadas durante a publicação |
 | Navegador Claude | Guia adaptado à integração oficial; login e alteração no SPA não testados com Claude Code |
 
-Instalação por GitHub depende do cliente, permissões de instalação, Git/rede e versão do host. O plugin não contém hooks, MCP obrigatório, rotinas de instalação de dependências ou coleta de credenciais. O exemplo Node fica fora da raiz do plugin instalado.
+Instalação por GitHub depende do cliente, permissões de instalação, Git/rede e versão do host. O hook SessionStart do Antigravity prepara o atalho no Windows. A preparação também pode ser executada pela CLI do robô. O exemplo Node fica fora da raiz do plugin instalado.
 
 Os clientes podem exigir nova sessão depois da instalação. O teste de instalação verifica distribuição e descoberta da skill; não comprova a execução funcional de regras de negócio no SPA.
 

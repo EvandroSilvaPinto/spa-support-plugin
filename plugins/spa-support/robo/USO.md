@@ -11,6 +11,10 @@ python spa_robo.py capacidades
 
 Por padrão, o robô abre o Chrome com um perfil próprio e guarda a sessão nesse perfil entre chamadas. O primeiro acesso pode exigir autenticação no navegador que o robô abrir. Use `--navegador msedge` para abrir um perfil próprio no Edge.
 
+No Windows, a preparação padrão cria o atalho **SPA Chrome (Robô)** na Área de Trabalho. No Antigravity, ela roda no início de um chat com o plugin habilitado. Para preparar o atalho durante uma instalação local, execute `python spa_robo.py instalar`. A preparação reutiliza o atalho existente e usa o ambiente cadastrado quando ele for único. Em uma instalação nova, o atalho abre o SPA PGE-MT.
+
+Ao abrir o Chrome pelo atalho, o robô detecta a porta 9222 nos endereços locais IPv4 e IPv6 e usa o Chrome mesmo que o Edge esteja na outra interface. As confirmações aparecem em uma aba no Chrome. Se o Chrome do atalho estiver fechado, o robô usa o perfil gerenciado. Para um endereço de depuração próprio, configure `SPA_ROBO_CDP` ou passe `--cdp`.
+
 Para usar o perfil já aberto pelo usuário, passe `--sessao-atual`, habilite a depuração em `chrome://inspect/#remote-debugging` ou `edge://inspect/#remote-debugging` e aceite a solicitação de conexão. Se houver um endpoint CDP local separado, informe `--cdp http://127.0.0.1:9222`.
 
 ## Endereços do SPA

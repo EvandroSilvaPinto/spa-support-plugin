@@ -8,6 +8,12 @@ As skills chamam `spa_robo.py`, executado pelo Python local. Use o [guia do rob�
 
 As 15 skills informam qual rotina chamar. O robô fornece os parâmetros, o procedimento e as instruções de intervenção pelo comando orientacao. Cadastre uma URL do SPA com ambiente-salvar para reutilizá-la em futuras sessões.
 
+### Atalho do Chrome no Windows
+
+O SPA Support prepara o atalho **SPA Chrome (Robô)** na Área de Trabalho. No Antigravity, a preparação acontece automaticamente ao abrir o primeiro chat após instalar e habilitar o plugin. Para preparar o atalho imediatamente em uma instalação local, execute `python spa_robo.py instalar` na pasta do plugin.
+
+O atalho abre o Chrome em um perfil exclusivo do robô. Quando esse Chrome está aberto, o robô detecta a conexão local na porta 9222 e mostra **Autorizar** e **Cancelar** em uma aba. Se a conexão não estiver disponível, ele abre o perfil gerenciado. Use `SPA_ROBO_CDP` quando houver um endpoint local configurado separadamente.
+
 O robô abre um perfil persistente próprio do Chrome por padrão. Use `--navegador msedge` para o perfil próprio do Edge ou `--sessao-atual` para conectar o perfil já aberto pelo usuário.
 
 Os exemplos são fictícios. A profundidade da cópia nativa e os efeitos de salvar no SPA não foram testados durante a publicação. O modelador pode persistir ações imediatamente; altere apenas no escopo do pedido.

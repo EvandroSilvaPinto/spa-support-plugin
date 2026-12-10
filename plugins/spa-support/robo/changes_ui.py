@@ -61,7 +61,7 @@ def review(page, params, action, details):
         raise RoboError('A conferência não consta nos registros locais. Gere uma nova conferência.', code='confirmacao_invalida')
     if receipt(current, 'tentativa').is_file():
         raise RoboError('Já houve uma tentativa com esta confirmação. Confira o estado no SPA.', code='confirmacao_usada')
-    if not confirm_action('Autorizar alteração', context, {'acao': action, **details}):
+    if not confirm_action('Autorizar alteração', context, {'acao': action, **details}, page=page):
         raise RoboError('A alteração foi cancelada na janela de confirmação.', code='confirmacao_recusada')
     if page.url != reviewed_url or session_context(page) != context:
         raise RoboError('A aba ou a sessão mudou durante a autorização. Gere nova conferência.', code='confirmacao_desatualizada')
