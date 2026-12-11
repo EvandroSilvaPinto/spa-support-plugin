@@ -4,6 +4,10 @@ Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do nav
 
 As skills chamam o robô Python empacotado com o plugin para abrir o SPA no Google Chrome e executar as operações pelo perfil persistente do robô. Para habilitar a execução local, prepare o Python e o Chrome conforme o [guia do robô](plugins/spa-support/robo/USO.md).
 
+## Conferência antes de executar — versão 0.10.1
+
+Todas as skills trazem a regra obrigatória de apresentar ao usuário, na conversa, o resumo do que será alterado — itens afetados, valores atuais e novos, opções marcadas ou em branco — e só executar após a confirmação explícita dele. Consultas somente leitura continuam diretas.
+
 ## Tarefas repetitivas em lote — versão 0.10.0
 
 A skill `spa-lote` divide o trabalho entre a IA e o robô: a IA escreve o modelo da tarefa uma vez, com marcadores `{{coluna}}`, e aponta os dados (lista, `.csv` ou `.json`); o robô gera os itens, confere todos na mesma sessão do navegador e devolve só contagens e falhas. O resultado completo fica em `%LOCALAPPDATA%\SPA Support\lotes`. Isso reduz as chamadas e o texto que a IA precisa ler quando a mesma rotina roda para vários itens.

@@ -1,6 +1,6 @@
 # SPA Support
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-0.10.0-1769e0)
+![versão](https://img.shields.io/badge/vers%C3%A3o-0.10.1-1769e0)
 ![python](https://img.shields.io/badge/python-3.11%2B-30425e)
 ![navegador](https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-1456a0)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-0e3263)
@@ -156,6 +156,7 @@ No lote, `spa-script` aceita a conclusão **Salvar**, que executa cada script au
 
 - **Leitura dispensa confirmação.** Consultas, filtros, paginação, abertura de fichas e relatórios rodam diretamente.
 - **Alterações exigem autorização.** Salvar, mover, criar, excluir, ativar ou acionar scripts só acontece depois de uma conferência e de um clique em **Autorizar** na janela do robô. Cancelar, fechar ou deixar passar o prazo de três minutos encerra a tentativa.
+- **Conferência na conversa antes de executar.** Todas as skills trazem a regra obrigatória de apresentar ao usuário, na conversa, o resumo do que será alterado (itens, valores atuais e novos, opções marcadas ou em branco) e aguardar a confirmação explícita antes de executar, inclusive quando a ação é feita direto no navegador, sem o robô.
 - **Escopo protegido.** A autorização vale para o escopo exibido, numa única execução. Se a sessão, a página ou os valores mudarem, o robô exige nova conferência.
 - **Sem repetição às cegas.** Depois de um resultado incerto, o estado é consultado no SPA antes de qualquer nova tentativa.
 - **Sessão sempre identificada.** Antes de cada consulta ou ação, e no resultado, a skill informa o usuário conectado e a mesa em uso, separando o perfil conectado da mesa consultada.
@@ -225,7 +226,8 @@ Quando uma operação estiver fora da cobertura, o robô retorna `roteiro_assist
 
 | Versão | Mudanças |
 | --- | --- |
-| **0.10.0** | Nova skill `spa-lote` para tarefas repetitivas, com uma só autorização e resumo curto. `orientacao` passa a devolver apenas o essencial, com `--topico` e `--completo`. |
+| **0.10.1** | Regra obrigatória em todas as skills: conferir com o usuário, na conversa, antes de executar qualquer alteração no SPA. |
+| 0.10.0 | Nova skill `spa-lote` para tarefas repetitivas, com uma só autorização e resumo curto. `orientacao` passa a devolver apenas o essencial, com `--topico` e `--completo`. |
 | 0.9.5 | Robô Python como entrada obrigatória das skills, atalho do Chrome, autorização no navegador e login com Google. |
 | 0.8.0 | `spa-redundancia-atributo` com o HTML **Referências por fluxo**. |
 | 0.6.3 | Identificação do usuário conectado e da mesa em todas as skills; `spa-mesa-de`. |

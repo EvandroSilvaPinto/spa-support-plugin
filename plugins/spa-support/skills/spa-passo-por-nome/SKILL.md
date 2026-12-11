@@ -3,6 +3,8 @@ name: spa-passo-por-nome
 description: Localizar IDs de passos do SPA pelo nome, inclusive dentro de um fluxo específico.
 ---
 
+**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
+
 Rotina do robô: `spa-passo-por-nome`. Use o pedido do usuário como entrada.
 
 `python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-passo-por-nome`
