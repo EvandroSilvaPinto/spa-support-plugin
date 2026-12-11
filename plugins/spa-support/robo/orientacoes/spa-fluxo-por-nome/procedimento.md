@@ -5,3 +5,7 @@ Use a interface do SPA na sessão autenticada do navegador, em modo de consulta.
 No catálogo Fluxos de Trabalho, pesquise o nome. Aceite diferenças de caixa, acentos e palavras omitidas ao localizar candidatos. Percorra todas as páginas dos resultados filtrados, se houver paginação. Confira o nome no link e extraia o ID do destino /flows/{id}. Se houver mais de um resultado plausível, apresente nomes e IDs para escolha. Para concluir, abra a ficha do candidato e confirme o nome e o código FLU em Dados do fluxo. Se a cobertura for parcial, informe quais resultados conferiu.
 
 Responda em uma frase, por exemplo: “O fluxo **{nome oficial}** tem o ID **{id}**.” Acrescente o link da ficha verificada. Se a sessão, a permissão ou a abrangência da busca impedir a confirmação, descreva o limite observado. Nunca atribua um ID por semelhança ou a partir de um exemplo anterior.
+
+## Vários itens
+
+Se o pedido repetir esta rotina para dois ou mais itens com valores diferentes, use `spa-lote` com `rotina: spa-fluxo-por-nome` em vez de chamar a rotina item a item.

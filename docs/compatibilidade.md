@@ -1,8 +1,8 @@
 # Compatibilidade de distribuição
 
-## Robô Python no Chrome e Edge — versão 0.9.4
+## Robô Python no Chrome e Edge — versão 0.10.0
 
-Os quinze pontos de entrada podem ser listados por `python plugins/spa-support/spa_robo.py capacidades`. Os testes de distribuição preservam a correspondência entre os catálogos Codex e Claude Code e os nomes das skills. Os testes Python exercitam o contrato da CLI, o cofre de credenciais do Windows e as rotinas de navegação com dados fictícios. O Chrome é o navegador padrão. O Edge pode ser selecionado pela opção `--navegador msedge`.
+Os dezesseis pontos de entrada podem ser listados por `python plugins/spa-support/spa_robo.py capacidades`. Os testes de distribuição preservam a correspondência entre os catálogos Codex e Claude Code e os nomes das skills. Os testes Python exercitam o contrato da CLI, o cofre de credenciais do Windows e as rotinas de navegação com dados fictícios. O Chrome é o navegador padrão. O Edge pode ser selecionado pela opção `--navegador msedge`.
 
 ```powershell
 node --test tests/package.test.mjs

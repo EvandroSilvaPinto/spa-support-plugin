@@ -2,7 +2,7 @@ Use o contexto que o robô devolver da aba do SPA no Edge para a consulta ou a c
 
 # Relatórios do SPA
 
-Entregue o arquivo .html pronto para abrir no navegador e um link para ele. Aplique este padrão também a pedidos de atualização de um relatório anterior. Uma consulta pontual ou um pedido de IDs separados por vírgula pode ser respondido diretamente no formato solicitado.
+Para um visualizador BI no Google Apps Script, informe `output` terminado em `.zip` e entregue o pacote gerado pelo robô. O pacote inclui o painel, o ponto de entrada e o manifesto do Apps Script. Informe o link da implantação se ela já existir e tiver sido atualizada. Em pedidos de HTML local, entregue o arquivo `.html` pronto para abrir no navegador. Preserve o formato existente ao atualizar um relatório anterior, salvo pedido em contrário. Uma consulta pontual ou um pedido de IDs separados por vírgula pode ser respondido diretamente no formato solicitado.
 
 ## Dados e cobertura
 
@@ -12,25 +12,23 @@ Use a consulta ou a skill do SPA adequada ao assunto. Preserve os filtros do ped
 
 - Gere um HTML autônomo em português, com estilos e interações locais. Escape os valores vindos do SPA ao montar o HTML. Use somente os campos necessários ao pedido.
 - Para tabelas, inclua busca, ordenação por coluna, contagem de resultados visíveis e filtros pelos campos relevantes, como responsável ou fluxo. Em relatórios descritivos, organize os assuntos em seções expansíveis com busca.
+- No BI tabular, use a Visão executiva para os indicadores e gráficos, Carga por responsável quando o relatório incluir essa coluna e Registros para a tabela completa. Quando disponíveis, inclua Fluxo, Responsável, Tipo de prazo e Situação do prazo na coleta. O painel calcula os indicadores a partir dos registros coletados.
 - Para processos, mostre o ID da procedure com link para a ficha no ambiente consultado. Preserve identificadores como texto e ordene datas e quantidades pelos seus valores.
 - Em relatórios tabulares, permita exportar a seleção filtrada em CSV. Ofereça uma versão de impressão legível. Indique quando a consulta está vazia e quando os filtros locais ocultam todos os resultados.
-- Aplique a identidade visual do SPA (abaixo) e o botão Atualizar com persistência de filtros (abaixo).
+- Use o visual padrão do BI e o botão Atualizar com persistência de filtros descritos abaixo.
 - Antes da entrega, abra o arquivo, confira totais e links e teste busca, filtros e ordenação com os dados disponíveis. Teste também o botão Atualizar: aplique busca, filtros e ordenação, atualize e confirme que continuam aplicados. Ao atualizar, substitua também contagens, critérios e datas apresentados no HTML.
 
-## Identidade visual do SPA
+## Visual padrão do BI
 
-Medida no SPA (spa.pge.mt.gov.br). Defina como variáveis em `:root` e use em todo o HTML.
+Use o modelo do robô para todas as entregas visuais. O cabeçalho claro reúne título, dados da coleta, navegação e Atualizar. Os filtros ficam em um cartão e as métricas aparecem antes dos gráficos.
 
-- Fonte: `Roboto, sans-serif`, corpo 13,5px. Não carregue fonte externa; a pilha cai para sans-serif se Roboto não existir.
-- Fundo da página `#f4f7fb`; cartões brancos com cantos arredondados e sombra suave; texto secundário `#747a80`; texto de campos `#30425e`.
-- Cabeçalho e faixa de título: `linear-gradient(110deg, #0e3263 0%, #1456a0 58%, #1776d2 100%)`, texto branco.
-- Cabeçalho do relatório: marca textual **SPA** em negrito seguida de uma etiqueta arredondada com o órgão (ex.: **PGE-MT**, obtido da sessão), depois o título do relatório e, abaixo, fonte, momento de referência e quantidade de registros. Não use imagem de logo.
-- Primário/foco/link/página ativa `#1769e0`, com anel de foco `rgba(23,105,224,.2)`; botão secundário fundo `#eef2f7`, texto `#59677c`, hover `#dfe6ef`; borda de botão outline `#aeb9c8`; raio dos botões 9px.
-- Campos: fundo `#f8faff`, borda `#dce3ec`, foco `#77aaf0`, placeholder `#8793a7`.
-- Destaques semânticos dos indicadores: âmbar (a vencer), roxo (próximos dias), vermelho (vencidos), verde (informativo), cada um em ícone/fundo claro.
-- Suporte a tema escuro com `prefers-color-scheme`, mantendo o gradiente do cabeçalho, e layout legível em celular. Na impressão, remova o gradiente e use fundo branco.
+- Use cartões brancos com borda discreta em fundo claro e fontes do sistema. Mantenha o tema escuro, o layout de uma coluna em telas estreitas e a impressão em fundo branco.
+- Use a mesma cor para cada situação no indicador e no gráfico: vermelho para vencidos, âmbar para vencimentos de hoje e roxo para os próximos sete dias.
+- Na Visão executiva, priorize barras empilhadas por responsável ao lado da rosca de situações. Mostre as barras por fluxo e por tipo quando houver colunas correspondentes. As contagens descrevem a coleta entregue.
 
 ## Botão Atualizar sem perder filtros
+
+No Google Apps Script, gere um novo pacote após a coleta, substitua o arquivo `BI` no projeto e atualize a implantação. O botão **Atualizar** recarrega a versão publicada. As instruções abaixo se aplicam à entrega local em HTML.
 
 - Entregue **um único arquivo .html**: os dados ficam embutidos em `<script id="dados" type="application/json">` (fonte, órgão, ambiente, momento de referência e registros), lidos com `JSON.parse`. Escape `</` como `<\/` dentro do JSON. Não crie arquivo de dados separado nem use `fetch`, que o Chrome bloqueia em `file://`.
 - O botão **Atualizar** (ícone de recarregar) grava o estado e a data/quantidade da coleta atual, e recarrega a página com `location.reload()`. Ao reabrir, restaura o estado e informa "Dados atualizados." ou "Sem alterações desde {data}." conforme a coleta mudou ou não. Exibe a data/hora da coleta junto ao botão.

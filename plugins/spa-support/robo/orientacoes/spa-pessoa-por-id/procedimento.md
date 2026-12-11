@@ -9,3 +9,7 @@ Abra a ficha do candidato e confirme o nome completo e o People, que é o ID do 
 Se houver resultados com nomes iguais, use a correspondência exata do identificador informado e o vínculo entre os cadastros para distinguir a pessoa. Se o vínculo não puder ser confirmado, informe essa limitação sem escolher por semelhança do nome.
 
 Inclua sempre os campos People (ID da pessoa) e ID do usuário na resposta, inclusive para cada candidato em caso de homônimos. Responda de forma breve: “**{nome completo}** — People (ID da pessoa): **{people}**; ID do usuário: **{user_id}**.” Se um dos valores não puder ser confirmado, mantenha o respectivo campo como **não confirmado** e explique o limite observado. Se a interface mostrar que não há usuário vinculado, indique **sem usuário vinculado**. Acrescente o link da ficha verificada. Se não encontrar ou se sessão, permissão, paginação ou filtros impedirem a confirmação, informe o limite observado e o alcance da busca. Nunca invente identificadores nem reutilize valores de exemplo.
+
+## Vários itens
+
+Se o pedido repetir esta rotina para dois ou mais itens com valores diferentes, use `spa-lote` com `rotina: spa-pessoa-por-id` em vez de chamar a rotina item a item.

@@ -1,4 +1,5 @@
 from datetime import datetime
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -28,18 +29,23 @@ def write_text(path, content):
         temp.unlink(missing_ok=True)
 
 
-def write_html(template, output, data):
+def render_html(template, data):
+    payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("</", r"<\/")
+    html, count = DATA_BLOCK.subn(lambda match: match[1] + payload + match[2], template)
+    if count != 1:
+        raise ValueError("O modelo requer exatamente um bloco JSON com id dados.")
+    return html
+
+
+def write_html(template, output, data, *, previous_templates=()):
     original = template.read_text(encoding="utf-8")
     if output.exists():
         current = output.read_text(encoding="utf-8")
-        if DATA_BLOCK.sub(r"\1\2", current) != DATA_BLOCK.sub(r"\1\2", original):
+        empty = DATA_BLOCK.sub(r"\1\2", current)
+        if (empty != DATA_BLOCK.sub(r"\1\2", original)
+                and sha256(empty.encode("utf-8")).hexdigest() not in previous_templates):
             raise ValueError("O arquivo existente usa outro modelo de relatório. Informe outro caminho.")
-        original = current
-    payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("</", r"<\/")
-    html, count = DATA_BLOCK.subn(lambda match: match[1] + payload + match[2], original)
-    if count != 1:
-        raise ValueError("O modelo requer exatamente um bloco JSON com id dados.")
-    write_text(output, html)
+    write_text(output, render_html(original, data))
 
 
 def reference_time(params):

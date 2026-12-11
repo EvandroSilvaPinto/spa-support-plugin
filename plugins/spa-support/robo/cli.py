@@ -24,9 +24,10 @@ BROWSERS = {
 def commands():
     from .changes import COMMANDS as changes
     from .queries import COMMANDS as queries
+    from .lote import COMMANDS as lote
     from .reports import COMMANDS as reports
 
-    return {**queries, **changes, **reports}
+    return {**queries, **changes, **reports, **lote}
 
 
 def read_params(filename):
@@ -154,6 +155,60 @@ def manage_login(command, site):
     return {'status': status, 'ambiente': site}
 
 
+# Seções do USO.md entregues em toda orientação; as demais vêm sob demanda com --topico,
+# para não gastar contexto da IA com instalação e login quando a sessão já funciona.
+CORE_SECTIONS = ('chamadas-da-ia', 'identificacao-da-sessao-e-da-mesa',
+                 'consultas-e-confirmacao-de-alteracoes', 'lotes-e-tarefas-repetitivas')
+ROUTINE_SECTIONS = {'spa-relatorio': ('apresentar-um-relatorio-no-google-apps-script',)}
+
+
+def slug(title):
+    import unicodedata
+
+    text = unicodedata.normalize('NFKD', title.casefold())
+    text = ''.join(char for char in text if not unicodedata.combining(char))
+    return '-'.join(''.join(char if char.isalnum() else ' ' for char in text).split())
+
+
+def usage_sections():
+    sections, current = {}, None
+    for line in Path(__file__).with_name('USO.md').read_text(encoding='utf-8').splitlines():
+        if line.startswith('## '):
+            current = slug(line[3:])
+            sections[current] = [line]
+        elif current:
+            sections[current].append(line)
+    return {key: '\n'.join(lines).strip() for key, lines in sections.items()}
+
+
+def guidance(rotina, topico=None, completo=False):
+    sections = usage_sections()
+    if topico:
+        if topico not in sections:
+            raise ValueError('Tópico desconhecido. Opções: ' + ', '.join(sections))
+        return {'status': 'ok', 'topico': topico, 'texto': sections[topico]}
+    if rotina not in commands():
+        raise ValueError('Informe um comando SPA válido em --rotina.')
+    folder = Path(__file__).with_name('orientacoes') / rotina
+    chosen = [*CORE_SECTIONS, *ROUTINE_SECTIONS.get(rotina, ())]
+    if completo:
+        uso = Path(__file__).with_name('USO.md').read_text(encoding='utf-8')
+    else:
+        table = sections.get('parametros-por-rotina', '').splitlines()
+        params = [line for line in table if line.startswith('| `') and f'`{rotina}`' in line]
+        uso = '\n\n'.join([*(sections[key] for key in chosen if key in sections),
+                             '## Parâmetros desta rotina\n\n' + ('\n'.join(params) or 'Veja o procedimento.')])
+    return {
+        'status': 'ok', 'rotina': rotina, 'uso': uso,
+        'procedimento': (folder / 'procedimento.md').read_text(encoding='utf-8'),
+        'referencias': {ref.name: ref.read_text(encoding='utf-8')
+                        for ref in sorted((folder / 'references').glob('*.md'))},
+        **({} if completo else {'outros_topicos': (
+            'Para instalação, endereços, login ou cobertura, use orientacao --topico '
+            + ' | '.join(key for key in sections if key not in chosen and key != 'parametros-por-rotina'))}),
+    }
+
+
 def execute(args):
     site = origin(args.ambiente) if args.ambiente else None
     if args.comando == 'instalar':
@@ -190,16 +245,7 @@ def execute(args):
         atalho = ensure_desktop_shortcut(target_site, args.navegador, overwrite=True)
         return {'status': 'atalho_criado' if atalho else 'atalho_indisponivel', 'atalho': atalho, 'ambiente': target_site}
     if args.comando == 'orientacao':
-        if args.rotina not in commands():
-            raise ValueError('Informe um comando SPA válido em --rotina.')
-        folder = Path(__file__).with_name('orientacoes') / args.rotina
-        return {
-            'status': 'ok', 'rotina': args.rotina,
-            'uso': Path(__file__).with_name('USO.md').read_text(encoding='utf-8'),
-            'procedimento': (folder / 'procedimento.md').read_text(encoding='utf-8'),
-            'referencias': {ref.name: ref.read_text(encoding='utf-8')
-                            for ref in sorted((folder / 'references').glob('*.md'))},
-        }
+        return guidance(args.rotina, args.topico, args.completo)
     if args.comando in ('credencial-salvar', 'credencial-autorizar', 'credencial-apagar'):
         return manage_login(args.comando, site)
     if args.comando == 'capacidades':
@@ -220,6 +266,8 @@ def main(argv=None):
     parser.add_argument('comando', metavar='COMANDO')
     parser.add_argument('--ambiente', help='Endereço HTTPS do SPA')
     parser.add_argument('--rotina', help='Comando SPA para consultar em orientacao')
+    parser.add_argument('--topico', help='Seção do guia de uso para consultar em orientacao')
+    parser.add_argument('--completo', action='store_true', help='Em orientacao, devolve o guia de uso inteiro')
     parser.add_argument('--aba', help='URL exata de uma aba já aberta')
     parser.add_argument('--usuario', help='Usuário confirmado pelo comando sessao')
     parser.add_argument('--navegador', choices=BROWSERS, default=DEFAULT_BROWSER,

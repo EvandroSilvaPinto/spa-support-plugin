@@ -41,7 +41,14 @@ def procedure_ids(params):
     return list(dict.fromkeys(positive(value, 'procedure_ids') for value in ids))
 
 
+# Quando o robô executa um lote (robo/lote.py), a conferência é feita uma única vez para
+# todos os itens; este gancho substitui a prévia e a janela individuais de cada item.
+BATCH_REVIEW = None
+
+
 def review(page, params, action, details):
+    if BATCH_REVIEW is not None:
+        return BATCH_REVIEW(page, params, action, details)
     reviewed_url = page.url
     context = session_context(page)
     if not context.get('usuario'):

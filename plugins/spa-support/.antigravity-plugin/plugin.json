@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "spa-support",
   "displayName": "SPA Support",
-  "version": "0.9.4",
+  "version": "0.10.0",
   "description": "Consultas, configurações e relatórios do SPA com o robô Python."
 }

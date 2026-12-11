@@ -2,6 +2,7 @@ from pathlib import Path
 import re
 
 from .report_artifact import output_path, reference_time, write_html
+from .report_apps_script import write_apps_script
 from .report_capture import collect_table, origin, visible_link
 from .report_evidence import evidence, observations
 
@@ -9,6 +10,12 @@ from .report_evidence import evidence, observations
 HERE = Path(__file__).resolve().parent
 REDUNDANCY_TEMPLATE = HERE / "orientacoes/spa-redundancia-atributo/assets/referencias-por-fluxo.html"
 REPORT_TEMPLATE = HERE / "report_template.html"
+PREVIOUS_REPORT_TEMPLATES = (
+    "a67ed853efd03bdf6795f438c27075d58011a58bdbcc8c9455351219bf48d0db",
+    "3b42f49847520e0adea143ae31ba57ac8d4a241ce74cafbce128dd8123c2a091",
+    "32131c0539fac7db5690b2646a23d55e732e515e9137b1723f9fe99794166f13",
+    "4e5c015f20bbddfe0c841ffe094cc39f555607693578907340d2b2ecbfbca8dc",
+)
 
 
 def project_rows(headers, cells, params, site):
@@ -52,7 +59,9 @@ def report(page, params):
     title = params.get("title")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("Informe title com o título do relatório.")
-    output = output_path(params.get("output"), ".html")
+    destination = params.get("output")
+    apps_script = isinstance(destination, str) and destination.lower().endswith(".zip")
+    output = output_path(destination, ".zip" if apps_script else ".html")
     site = origin(page.url)
     sections = params.get("sections")
     if "rows" in params or sections is not None:
@@ -90,8 +99,12 @@ def report(page, params):
             "tipos": params.get("column_types", {}), "registros": rows, "links": links}
     if sections is not None:
         data["secoes"] = sections
-    write_html(REPORT_TEMPLATE, output, data)
-    result = {"output": str(output), "record_count": len(rows), "coverage": coverage}
+    if apps_script:
+        write_apps_script(REPORT_TEMPLATE, output, data)
+    else:
+        write_html(REPORT_TEMPLATE, output, data, previous_templates=PREVIOUS_REPORT_TEMPLATES)
+    result = {"output": str(output), "record_count": len(rows), "coverage": coverage,
+              "format": "apps_script" if apps_script else "html"}
     if sections is not None:
         result["section_count"] = len(sections)
     return result

@@ -13,6 +13,7 @@ ACTION_TITLES = {
     'preparar_script': 'Preencher formulário de script',
     'responsavel_original': 'Restaurar responsável original',
     'armazenar_procedures': 'Armazenar processos',
+    'lote': 'Executar lote de alterações',
 }
 LABELS = {
     'usuario': 'Usuário conectado',
@@ -28,6 +29,8 @@ LABELS = {
     'conclusao': 'Conclusão',
     'mudanca': 'Mudança',
     'selecionada': 'Selecionada',
+    'rotina': 'Rotina',
+    'itens': 'Itens autorizados',
 }
 SESSION_FIELDS = ('usuario', 'mesa', 'orgao', 'ambiente', 'url')
 SPA_PAPER = '#f4f7fb'

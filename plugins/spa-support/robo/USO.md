@@ -88,9 +88,31 @@ Após a confirmação, execute somente o escopo conferido e verifique o resultad
 | `spa-responsavel-original` | `people`, `procedure_ids`, `data` e `hora` opcionais. |
 | `spa-script` | `script`, `script_de`, `data`, `hora`, `conclusao` ou `operacao: armazenar`, `canal` e `procedure_ids`. |
 | `spa-fluxos` | `codigo` do fluxo, `passo` quando aplicável. Para ler, use `operacao: consultar` e `secao: dados` ou `atributos` se precisar de uma seção do passo. Para editar, use `operacao: editar-passo` com `campos`. |
-| `spa-relatorio` | `output`, `title`, `headers` e `rows` para dados já coletados, `sections` para texto, ou `table_selector` na aba atual. Se precisar, informe `next_selector`, `total_selector` e `id_column` após observar os controles. |
+| `spa-relatorio` | `output` em `.zip` para o BI do Google Apps Script ou `.html` para abrir localmente. Informe `title`, `headers` e `rows` para dados já coletados, `sections` para texto, ou `table_selector` na aba atual. Se precisar, informe `next_selector`, `total_selector` e `id_column` após observar os controles. |
+
 | `spa-redundancia-atributo` | `targets` para coletar ou `records` (sete campos do procedimento da rotina) e `output` para o HTML. |
+| `spa-lote` | `rotina`, `modelo` + `dados`/`dados_arquivo` ou `itens`; depois `confirmacao`. Veja **Lotes e tarefas repetitivas**. |
 | `spa-levantamento-evidencia` | `title`, `symptom`, `expected`, `targets` com os controles a registrar e `screenshot` ou `output` quando necessário. Para o Errbit, use `check_errbit`, `errbit_url` ou `errbit_targets` com os controles observados numa aba já aberta. |
+
+## Lotes e tarefas repetitivas
+
+Quando a mesma rotina precisar rodar para dois ou mais itens (vários scripts, várias procedures, várias pessoas ou passos), não chame a rotina item a item: monte **um** JSON para `spa-lote` e deixe o robô repetir o trabalho. A IA descreve a tarefa uma vez; o robô gera os itens, confere tudo na mesma sessão do navegador e devolve só um resumo.
+
+- `rotina`: a rotina a repetir (consulta ou alteração; `spa-mesa-de` não é aceita).
+- `modelo`: os parâmetros da rotina com marcadores `{{coluna}}`. Um marcador sozinho preserva o tipo do valor; `{{ids|lista}}` transforma `"1, 2 3"` em lista e `{{n|int}}` em inteiro.
+- `dados`: lista de objetos com as colunas, ou `dados_arquivo` com o caminho de um `.csv` (vírgula, ponto e vírgula ou tabulação) ou `.json`. Prefira apontar o arquivo do usuário a copiar os dados para o JSON.
+- `itens`: alternativa ao modelo, com os parâmetros completos de cada item.
+- `campos` (consultas): chaves de cada resultado a devolver na saída; o resultado completo fica no arquivo indicado em `arquivo`.
+- `parar_em_erro` (alterações): padrão `true`. Resultado incerto sempre interrompe o lote.
+
+**Consultas** executam direto e retornam `lote_consultado`. **Alterações** têm duas chamadas: a primeira confere todos os itens sem alterar nada e retorna `aguardando_confirmacao` com um exemplo do item 1 e os dados por item (ou `lote_com_pendencias`, listando só os itens a corrigir). Apresente essa conferência ao usuário e chame de novo apenas com `{"confirmacao": "<token>"}`: o robô relê o lote gravado localmente, abre **uma** janela com todos os itens e, após **Autorizar**, executa cada item somente se o escopo na tela continuar igual ao conferido. No lote, `spa-script` aceita `conclusao: "Salvar"`, que executa cada script autorizado.
+
+A saída final traz contagens, só os itens com falha e `arquivo` com o resultado completo. Se o lote parar, use `{"retomar_de": "<arquivo>"}` para conferir e executar apenas os itens não executados.
+
+```powershell
+'{"rotina":"spa-script","modelo":{"script":"Procedure.find({{id}}).update!(status: {{status}})","script_de":"Manutenção","conclusao":"Salvar"},"dados_arquivo":"C:/dados/ajustes.csv"}' | python spa_robo.py spa-lote --usuario 'Nome completo exibido' --params -
+'{"confirmacao":"<token devolvido>"}' | python spa_robo.py spa-lote --usuario 'Nome completo exibido' --params -
+```
 
 ## Cobertura desta versão
 
@@ -98,3 +120,12 @@ Após a confirmação, execute somente o escopo conferido e verifique o resultad
 - **Scripts.** Os modelos de Responsável Original e de Armazenar têm fluxo de conferência específico. Um texto de script fornecido é conferido e preenchido no editor identificado. Seu envio é concluído na interface. O canal SQL entrega o texto para revisão por quem tem acesso autorizado ao banco.
 - **Redundância.** O robô coleta os campos indicados e gera o HTML. A equivalência entre atributo e variável de negócio, a decisão sobre origens e suas mudanças continuam sujeitas à análise da equivalência.
 - **Evidências.** O robô lê os controles indicados, registra evidências, prepara o rascunho e pode observar o Errbit aberto, se solicitado. O usuário decide o vínculo com o erro e pode criar e preencher a cópia no Google Docs a partir do rascunho.
+
+## Apresentar um relatório no Google Apps Script
+
+1. Gere o relatório com `output` terminado em `.zip` e extraia o pacote.
+2. Abra um projeto no [Google Apps Script](https://script.google.com/). Copie `Code.gs` para o arquivo de código do projeto e crie um arquivo HTML chamado `BI` com o conteúdo de `BI.html`. Nas configurações do projeto, habilite a exibição do manifesto e copie `appsscript.json` para o manifesto de um projeto criado para o painel.
+3. Em **Implantar → Nova implantação → App da Web**, confira quem terá acesso e implante. Abra o endereço fornecido pelo Apps Script. O manifesto inicial restringe o acesso ao proprietário.
+4. Depois de uma nova coleta, substitua o conteúdo de `BI` pelo arquivo do novo pacote e atualize a implantação com uma nova versão. O botão **Atualizar** recarrega a coleta publicada.
+
+O pacote contém os registros do relatório. Use o projeto e o acesso correspondentes ao público autorizado para consultar esses dados.

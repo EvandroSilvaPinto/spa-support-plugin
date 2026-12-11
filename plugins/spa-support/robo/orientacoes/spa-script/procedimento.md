@@ -72,3 +72,7 @@ end
 ```
 
 O Ruby remove IDs duplicados e interrompe a transação se algum ID estiver ausente ou com outro status.
+
+## Vários itens
+
+Se o pedido repetir esta rotina para dois ou mais itens com valores diferentes, use `spa-lote` com `rotina: spa-script` em vez de chamar a rotina item a item.

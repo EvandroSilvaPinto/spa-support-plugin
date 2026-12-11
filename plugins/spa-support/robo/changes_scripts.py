@@ -1,5 +1,6 @@
 import re
 
+from . import changes_ui
 from .changes_ui import (
     alerts, assisted, element_type, field, native_options, normalized, open_form, outcome,
     positive, procedure_ids, required_text, review, select2_options, selected_options, set_option, submit_once, unique, visible,
@@ -170,7 +171,9 @@ def form_script(page, params, script, kind, metadata):
             optional.fill(value)
             if optional.input_value() != value:
                 raise RoboError('O valor apresentado difere da conferência.', code='preenchimento_divergente')
-    if kind == 'preparar_script' or conclusion != 'Salvar':
+    # Fora de um lote autorizado, um script livre só é preenchido; o envio fica na interface.
+    batch_save = changes_ui.BATCH_REVIEW is not None and conclusion == 'Salvar'
+    if (kind == 'preparar_script' and not batch_save) or conclusion != 'Salvar':
         return {'status': 'preenchido', 'conferencia': details,
                 'mensagem': 'O formulário foi preenchido. A conclusão escolhida deve ser acionada na interface.'}
     _, button, expander = requested[0]

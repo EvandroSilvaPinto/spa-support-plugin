@@ -1,8 +1,21 @@
 # SPA Support
 
-Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com quinze skills para configuração de fluxos, consultas por nome ou ID, movimentação de processos, responsável original, scripts e relatórios e levantamento de evidências para demandas de manutenção. Compatível com o empacotamento do Codex e do Claude Code.
+Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com dezesseis skills para configuração de fluxos, consultas por nome ou ID, movimentação de processos, responsável original, scripts, tarefas repetitivas em lote, relatórios e levantamento de evidências para demandas de manutenção. Compatível com o empacotamento do Codex e do Claude Code.
 
 As skills chamam o robô Python empacotado com o plugin para abrir o SPA no Google Chrome e executar as operações pelo perfil persistente do robô. Para habilitar a execução local, prepare o Python e o Chrome conforme o [guia do robô](plugins/spa-support/robo/USO.md).
+
+## Tarefas repetitivas em lote — versão 0.10.0
+
+A skill `spa-lote` divide o trabalho entre a IA e o robô: a IA escreve o modelo da tarefa uma vez, com marcadores `{{coluna}}`, e aponta os dados (lista, `.csv` ou `.json`); o robô gera os itens, confere todos na mesma sessão do navegador e devolve só contagens e falhas. O resultado completo fica em `%LOCALAPPDATA%\SPA Support\lotes`. Isso reduz as chamadas e o texto que a IA precisa ler quando a mesma rotina roda para vários itens.
+
+- **Consultas** rodam direto. O parâmetro `campos` limita o que volta para a IA.
+- **Alterações** são conferidas primeiro, sem alterar nada. A segunda chamada envia só o token da conferência; o robô abre **uma** janela com todos os itens e, após **Autorizar**, executa cada item somente se a tela e a sessão continuarem iguais ao conferido. Resultado incerto interrompe o lote, e `retomar_de` confere e executa só o que faltou.
+- No lote, `spa-script` aceita a conclusão **Salvar**, que executa cada script autorizado. Fora do lote, um script livre continua sendo apenas preenchido.
+- O comando `orientacao` passa a devolver só as regras essenciais e os parâmetros da rotina pedida. Instalação, endereços, login e cobertura ficam em `orientacao --topico <nome>`, e o guia inteiro em `--completo`.
+
+## Relatório BI no Google Apps Script — versão 0.9.5
+
+`spa-relatorio` também gera um pacote `.zip` com `Code.gs`, `BI.html` e `appsscript.json` para publicar o relatório como App da Web no Google Apps Script. O [guia do robô](plugins/spa-support/robo/USO.md#apresentar-um-relatório-no-google-apps-script) descreve a publicação e a atualização.
 
 ## Robô no Google Chrome — versão 0.9.4
 
@@ -20,7 +33,7 @@ O Chrome é o navegador padrão do robô. Ele abre um perfil próprio no Windows
 - Se a conta Google usa um e-mail diferente do usuário do SPA, cadastre o e-mail com `login-padrao --ambiente URL --login google_auto --conta-google EMAIL`.
 - Cadastre a senha específica da conta Google com `credencial-google-salvar --ambiente URL`. O robô guarda essa senha no Windows e a usa na etapa oficial de senha da conta confirmada. O Google pode exigir outras verificações.
 - **Aprovação.** A janela local usa as cores do SPA e apresenta o nome da ação, a sessão atual e o que será feito. Os dados e botões usam fonte de pelo menos 13 pontos. Alterações de campo exibem os valores atuais e propostos. Use **Autorizar** para executar ou **Cancelar** para encerrar a conferência. Consultas e login automático seguem direto.
-- As 15 skills informam qual rotina chamar. O robô fornece os parâmetros, o procedimento e as instruções de intervenção pelo comando orientacao. Cadastre uma URL do SPA com ambiente-salvar para reutilizá-la em futuras sessões.
+- As 16 skills informam qual rotina chamar. O robô fornece os parâmetros, o procedimento e as instruções de intervenção pelo comando orientacao. Cadastre uma URL do SPA com ambiente-salvar para reutilizá-la em futuras sessões.
 - O comando `sessao` devolve o usuário conectado, a mesa quando exibida e o ambiente. O comando `capacidades` lista as rotinas Python disponíveis. A [referência de comandos](plugins/spa-support/robo/USO.md) descreve parâmetros, resultados e etapas ainda assistidas pelas skills.
 
 ## Redundância de atributos em Origens (0.8.0)
@@ -120,6 +133,13 @@ Exemplo no Codex com uma consulta de processos aberta
 
 No Claude Code, use `/spa-support:spa-relatorio` com o mesmo pedido. O resultado padrão é um arquivo HTML que abre no navegador e permite filtrar por responsável e exportar as linhas visíveis em CSV. O arquivo é único, segue a identidade visual do SPA e tem o botão Atualizar, que mantém busca, filtros e ordenação ao recarregar os dados.
 
+### Tarefas repetitivas em lote
+
+| Pedido | Skill |
+| --- | --- |
+| Execute estes scripts para cada linha da planilha. | `spa-lote` |
+| Consulte o People de todas as pessoas desta lista. | `spa-lote` |
+
 ### Scripts em Novo processo → Ações
 
 | Pedido | Skill |
@@ -210,7 +230,8 @@ A descoberta não testou salvamento nem profundidade da cópia nativa no SPA. A 
 plugins/spa-support/
   plugin.json                          # manifest portable/OpenAI
   .claude-plugin/plugin.json           # manifest Claude Code
-  skills/                              # doze skills compartilhadas pelos dois clientes
+  skills/                              # dezesseis skills compartilhadas pelos clientes
+  robo/ e spa_robo.py                  # robô Python que executa as rotinas no navegador
 examples/support-demo/                 # servidor MCP fictício anterior, opcional
 tests/                                # validação do empacotamento público
 ```

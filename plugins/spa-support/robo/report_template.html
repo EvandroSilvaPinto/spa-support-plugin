@@ -6,26 +6,35 @@
 <title>Relatório SPA</title>
 <style>
 :root {
-  color-scheme: light; --paper: #f4f7fb; --surface: #fff; --ink: #30425e; --muted: #626970;
-  --line: #dce3ec; --field: #f8faff; --accent: #1769e0; --hover: #dfe6ef;
-  --gradient: linear-gradient(110deg, #0e3263, #1456a0 58%, #1776d2);
-  font: 13.5px/1.6 Roboto, sans-serif;
+  color-scheme: light dark;
+  --paper: light-dark(#f3f6fa, #121b2a); --surface: light-dark(#fff, #1b273a);
+  --ink: light-dark(#172b46, #e5edfa); --muted: light-dark(#5c6d82, #b8c4d6);
+  --line: light-dark(#dce5ef, #3b4d65); --field: light-dark(#f8faff, #182436);
+  --accent: light-dark(#1659c6, #83b8ff); --hover: light-dark(#e8effa, #344965);
+  --late: #bc3946; --today: #a15c00; --near: #7254b8; --good: #187665;
+  font: 14px/1.5 "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--paper); color: var(--ink) }
-header { background: var(--gradient); color: white; padding: 1.5rem 0 }
-.wrap { max-width: 84rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) }
-.brand { font-weight: 800; letter-spacing: .04em }
-.brand span { border: 1px solid currentColor; border-radius: 999px; padding: .15rem .6rem; margin-left: .6rem }
-h1 { margin: .55rem 0 .1rem; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.2 }
+.wrap { max-width: 96rem; margin: auto; padding: 0 clamp(.85rem, 3vw, 2.2rem) }
+header { padding-top: 1rem }
+.report-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .8rem 1.4rem; padding: 1rem 1.25rem }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem }
+.theme-control { display: flex; gap: .35rem; align-items: center; min-width: 0; color: var(--muted); font-size: .85rem }
+.brand { color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .08em }
+.brand span { color: var(--muted); border-left: 1px solid var(--line); padding-left: .55rem; margin-left: .55rem; letter-spacing: 0 }
+h1 { margin: .25rem 0 .1rem; font-size: clamp(1.3rem, 3.4vw, 1.7rem); line-height: 1.2 }
+#meta { color: var(--muted); font-size: .83rem }
 p { margin: .3rem 0 }
-main.wrap { margin: 1.2rem auto }
+main.wrap { margin: .85rem auto }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; box-shadow: 0 3px 12px #16345412 }
 .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-bottom: .85rem }
 label { display: grid; gap: .2rem; min-width: 8rem }
-button, select, input { font: inherit; min-height: 2.45rem; border: 1px solid var(--line); padding: .25rem .7rem; border-radius: 9px; color: inherit; background: var(--field) }
+button, select, input, .button-link { font: inherit; min-height: 2.45rem; border: 1px solid var(--line); padding: .25rem .7rem; border-radius: 9px; color: inherit; background: var(--field) }
 button { cursor: pointer }
-button:hover { background: var(--hover) }
+.button-link { display: inline-flex; align-items: center; text-decoration: none }
+button:hover, .button-link:hover { background: var(--hover) }
 button:disabled { cursor: default; opacity: .6 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 a { color: var(--accent) }
@@ -41,24 +50,82 @@ summary { cursor: pointer; font-weight: 600 }
 details p { white-space: pre-wrap }
 [hidden] { display: none !important }
 footer { margin-top: .75rem; color: var(--muted) }
-@media (prefers-color-scheme:dark) {
-  :root { color-scheme: dark; --paper: #121b2a; --surface: #1b273a; --ink: #e5edfa; --muted: #b8c4d6;
-    --line: #3b4d65; --field: #182436; --accent: #83b8ff; --hover: #344965 }
+.report-views { flex-wrap: wrap; margin: 0; gap: .4rem }
+.report-views [aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent) }
+.analytics, .report-details { margin-top: .9rem }
+.analytics h2 { font-size: 1.03rem; margin: 0 0 .6rem }
+.metrics, .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .85rem }
+.charts { grid-template-columns: 1fr; margin-top: .85rem; align-items: stretch }
+@media (min-width: 58rem) {
+  .charts { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) }
 }
+.metric, .chart { border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1.05rem; background: var(--surface);
+  box-shadow: 0 2px 6px #192e4910; min-width: 0 }
+.metric { border-top: 3px solid var(--metric-tone, var(--accent)) }
+.metric strong { display: block; font-size: clamp(1.55rem, 2.6vw, 2rem); line-height: 1.25; margin-top: .3rem;
+  font-variant-numeric: tabular-nums }
+.metric[data-tone="late"] { --metric-tone: var(--late) }
+.metric[data-tone="today"] { --metric-tone: var(--today) }
+.metric[data-tone="near"] { --metric-tone: var(--near) }
+.metric[data-tone="good"] { --metric-tone: var(--good) }
+.metric span { color: var(--muted) }
+.bars { display: grid; gap: .3rem }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .5rem; align-items: center;
+  background: var(--surface); border-color: transparent; padding: .4rem .55rem; text-align: left; overflow-wrap: anywhere }
+.bar meter, .bar-track { grid-column: 1 / -1; width: 100%; height: .65rem; accent-color: var(--accent) }
+.bar-track { display: block; overflow: hidden; border-radius: .25rem; background: var(--field) }
+.bar-segments { display: flex; height: 100%; overflow: hidden; border-radius: inherit }
+.bar-segments span { display: block; height: 100% }
+.series-legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin-bottom: .55rem; color: var(--muted); font-size: .8rem }
+.series-legend > span { display: inline-flex; align-items: center; gap: .3rem }
+.bar meter::-webkit-meter-bar { border: 0; background: var(--line) }
+.bar meter::-webkit-meter-optimum-value { background: var(--accent) }
+.bar[data-deadline="0"] meter::-webkit-meter-optimum-value { background: #c23942 }
+.bar[data-deadline="1"] meter::-webkit-meter-optimum-value { background: #a15c00 }
+.bar[data-deadline="2"] meter::-webkit-meter-optimum-value { background: #7456bd }
+.donut { display: grid; grid-template-columns: clamp(6rem, 13vw, 10.25rem) minmax(0, 1fr); gap: .75rem; align-items: center }
+.donut svg { display: block; width: 100%; overflow: visible }
+.donut circle[data-slice] { cursor: pointer }
+.donut circle[data-slice]:hover { stroke-width: 23 }
+.donut-legend { display: grid; gap: .25rem }
+.donut-legend > * { display: grid; grid-template-columns: .7rem minmax(0, 1fr) auto;
+  align-items: center; gap: .45rem; padding: .2rem .35rem; text-align: left; overflow-wrap: anywhere }
+.donut-legend button { min-height: 1.8rem }
+.swatch { width: .65rem; height: .65rem; border-radius: 50% }
+#workload td:first-child button { text-align: left; overflow-wrap: anywhere }
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
 @media print {
-  :root { color-scheme: light; --ink: #111; --accent: #1456a0; --muted: #333; --field: #fff }
+  :root { color-scheme: only light !important; --ink: #111; --accent: #1456a0; --muted: #333; --field: #fff }
   header, body, .card { padding: 0; color: #111; background: white; box-shadow: none }
-  .controls, nav, footer { display: none }
+  .controls, .header-actions, nav, footer { display: none }
   .scroll { overflow: visible }
   tr { break-inside: avoid }
 }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand">SPA<span id="org" hidden></span></div>
-  <h1 id="title"></h1>
-  <p id="meta"></p>
+<header><div class="wrap"><div class="report-header card">
+  <div>
+    <div class="brand">SPA<span id="org" hidden></span></div>
+    <h1 id="title"></h1>
+    <p id="meta"></p>
+  </div>
+  <div class="header-actions">
+    <nav class="report-views" id="views" aria-label="Visões do relatório" hidden>
+      <button type="button" data-view="overview" aria-controls="overview">Visão executiva</button>
+      <button type="button" data-view="workload" aria-controls="workload">Carga por responsável</button>
+      <button type="button" data-view="records" aria-controls="records">Registros</button>
+    </nav>
+    <button id="refresh" type="button">↻ Atualizar</button>
+    <a id="refresh-hosted" class="button-link" href="#relatorio-publicado" target="_top" hidden>↻ Atualizar</a>
+    <label class="theme-control">Tema<select id="theme">
+      <option value="system">Sistema</option>
+      <option value="light">Claro</option>
+      <option value="dark">Escuro</option>
+    </select></label>
+  </div>
+</div>
 </div></header>
 <main class="wrap">
   <div class="card">
@@ -66,20 +133,27 @@ footer { margin-top: .75rem; color: var(--muted) }
       <label>Busca<input id="search" type="search"></label>
       <div id="filters" class="controls" style="margin-bottom:0"></div>
       <button id="clear" type="button">Limpar filtros</button>
-      <button id="refresh" type="button">↻ Atualizar</button>
-      <span id="reference"></span>
       <button id="csv" type="button">Exportar CSV</button>
       <button id="print" type="button">Imprimir</button>
     </div>
     <p id="notice" class="notice" role="status"></p>
     <p id="coverage" class="notice"></p>
     <p id="visible" aria-live="polite"></p>
-    <div id="sections" hidden></div>
-    <div id="table" class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-    <nav id="pager" aria-label="Páginas do relatório"><button id="prev" type="button">Anterior</button>
-      <span id="page"></span><button id="next" type="button">Próxima</button></nav>
   </div>
-  <footer>O botão Atualizar recarrega este arquivo. Para refletir uma nova coleta do SPA, o arquivo precisa ser atualizado primeiro.</footer>
+    <section id="overview" class="analytics" aria-label="Visão executiva" hidden>
+      <div id="metrics" class="metrics"></div>
+      <div id="charts" class="charts"></div>
+    </section>
+    <section id="workload" class="analytics card scroll" aria-label="Carga por responsável" hidden>
+      <table><thead><tr id="workload-head"></tr></thead><tbody id="workload-body"></tbody></table>
+    </section>
+    <div id="sections" class="report-details card" hidden></div>
+    <section id="records" class="report-details card" aria-label="Registros">
+      <div id="table" class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+      <nav id="pager" aria-label="Páginas do relatório"><button id="prev" type="button">Anterior</button>
+        <span id="page"></span><button id="next" type="button">Próxima</button></nav>
+    </section>
+  <footer id="refresh-help">Atualizar recarrega o relatório. Uma nova coleta aparece depois que este arquivo for atualizado.</footer>
 </main>
 <script id="dados" type="application/json">{}</script>
 <script>
@@ -89,11 +163,31 @@ const data = JSON.parse(el("dados").textContent);
 const {colunas: columns, registros: rows} = data;
 const sections = data.secoes;
 const norm = value => String(value).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
-const key = "spa-relatorio:" + location.pathname;
+const refreshLink = el("refresh-hosted");
+const hosted = data.appsScript && refreshLink.getAttribute("href").startsWith("https://");
+const key = "spa-relatorio:" + (hosted ? refreshLink.href : location.pathname);
 const origin = new URL(data.ambiente).origin;
 const format = new Intl.NumberFormat("pt-BR");
+const percentage = new Intl.NumberFormat("pt-BR", {style: "percent", maximumFractionDigits: 1});
+const chartColors = ["#1769e0", "#2a8b78", "#7456bd", "#b4602f", "#267d95", "#8b5c89"];
+const deadlineColors = ["var(--late)", "var(--today)", "var(--near)"];
 const perPage = 50;
-const initial = {query: "", filters: {}, sort: -1, reverse: false, page: 1, open: []};
+const initial = {query: "", filters: {}, sort: -1, reverse: false, page: 1, open: [], view: "overview", theme: "system"};
+const findColumn = names => names.map(name => columns.find(column => norm(column.trim()) === name)).find(Boolean);
+const owner = findColumn(["responsavel", "responsavel atual", "procurador", "procurador responsavel"]);
+const flow = findColumn(["fluxo", "fluxo atual", "nome do fluxo"]);
+const deadline = findColumn(["situacao do prazo", "status do prazo", "classificacao do prazo"]);
+const deadlineType = findColumn(["tipo de prazo", "tipo do prazo"]);
+const filterColumns = [...new Set([...data.filtros, owner, flow, deadline, deadlineType].filter(Boolean))];
+const deadlineGroups = [
+  ["Vencidos", ["vencido", "vencidos", "prazo vencido", "atrasado", "atrasados"]],
+  ["Vencem hoje", ["hoje", "para hoje", "vence hoje", "vencem hoje"]],
+  ["Próximos 7 dias", ["proximos 7 dias", "nos proximos 7 dias", "vence nos proximos 7 dias"]],
+];
+const deadlineIndex = deadline ? columns.indexOf(deadline) : -1;
+const classifyDeadline = value => deadlineGroups.findIndex(([, values]) =>
+  values.includes(norm(value.trim())));
+const views = owner ? ["overview", "workload", "records"] : ["overview", "records"];
 let signature = 2166136261;
 for (const char of JSON.stringify(data)) signature = Math.imul(signature ^ char.codePointAt(0), 16777619);
 let state = {...initial};
@@ -107,6 +201,8 @@ function restore() {
   if (!state.filters || typeof state.filters !== "object") state.filters = {};
   if (!Array.isArray(state.open)) state.open = [];
   if (!Number.isInteger(state.sort) || state.sort < -1 || state.sort >= columns.length) state.sort = -1;
+  if (!views.includes(state.view)) state.view = initial.view;
+  if (!["system", "light", "dark"].includes(state.theme)) state.theme = initial.theme;
 }
 function persist(refresh = false) {
   state.previous = refresh ? {date: data.referencia, signature} : null;
@@ -139,9 +235,233 @@ function appendCell(row, index, column) {
   if (href) {
     const anchor = document.createElement("a");
     anchor.href = href;
+    if (data.appsScript) {
+      anchor.target = "_blank";
+      anchor.rel = "noopener";
+    }
     anchor.textContent = text || "Abrir ficha";
     cell.append(anchor);
   } else { cell.textContent = text; }
+}
+function groupVisible(column) {
+  const index = columns.indexOf(column);
+  const groups = new Map();
+  for (const rowIndex of shown) {
+    const row = rows[rowIndex];
+    const name = row[index];
+    if (!groups.has(name)) groups.set(name, {name, count: 0, deadlines: deadlineGroups.map(() => 0)});
+    const group = groups.get(name);
+    group.count++;
+    if (deadline) {
+      const bucket = classifyDeadline(row[deadlineIndex]);
+      if (bucket >= 0) group.deadlines[bucket]++;
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"));
+}
+function drillDown(column, value) {
+  controls[column].value = value;
+  controls[column].onchange();
+  state.view = "records";
+  change();
+  el("views").querySelector('[data-view="records"]').focus();
+}
+function appendMetric(label, count, tone = "") {
+  const metric = document.createElement("div");
+  const caption = document.createElement("span");
+  const value = document.createElement("strong");
+  metric.className = "metric";
+  if (tone) metric.dataset.tone = tone;
+  caption.textContent = label;
+  value.textContent = format.format(count);
+  metric.append(caption, value);
+  el("metrics").append(metric);
+}
+function appendChart(title, column, groups, grouped = false) {
+  const count = group => grouped ? group.deadlines.reduce((sum, value) => sum + value, 0) : group.count;
+  const top = groups.filter(group => group.name && count(group))
+    .sort((a, b) => count(b) - count(a)).slice(0, grouped ? 12 : 8);
+  if (!top.length) return;
+  const chart = document.createElement("section");
+  const heading = document.createElement("h2");
+  const bars = document.createElement("div");
+  chart.className = "chart";
+  chart.setAttribute("aria-label", title);
+  heading.textContent = title;
+  bars.className = "bars";
+  chart.append(heading);
+  if (grouped) {
+    const legend = document.createElement("div");
+    legend.className = "series-legend";
+    deadlineGroups.forEach(([name], index) => {
+      const item = document.createElement("span");
+      const swatch = document.createElement("span");
+      swatch.className = "swatch";
+      swatch.style.backgroundColor = deadlineColors[index];
+      item.append(swatch, document.createTextNode(name));
+      legend.append(item);
+    });
+    chart.append(legend);
+  }
+  for (const group of top) {
+    const button = document.createElement("button");
+    const label = document.createElement("span");
+    const quantity = document.createElement("strong");
+    button.type = "button";
+    button.className = "bar";
+    if (column === deadline) button.dataset.deadline = classifyDeadline(group.name);
+    button.onclick = () => drillDown(column, group.name);
+    label.textContent = group.name;
+    quantity.textContent = format.format(count(group));
+    button.append(label, quantity);
+    if (grouped) {
+      const track = document.createElement("span");
+      const segments = document.createElement("span");
+      track.className = "bar-track";
+      track.setAttribute("aria-hidden", "true");
+      segments.className = "bar-segments";
+      group.deadlines.forEach((value, index) => {
+        const segment = document.createElement("span");
+        segment.style.width = (value / count(top[0]) * 100) + "%";
+        segment.style.backgroundColor = deadlineColors[index];
+        segments.append(segment);
+      });
+      const detail = group.deadlines.map((value, index) => deadlineGroups[index][0] + ": " + format.format(value)).join(" · ");
+      button.title = detail;
+      button.setAttribute("aria-label", group.name + " · " + detail);
+      track.append(segments);
+      button.append(track);
+    } else {
+      const bar = document.createElement("meter");
+      bar.max = count(top[0]);
+      bar.value = count(group);
+      bar.setAttribute("aria-hidden", "true");
+      button.append(bar);
+    }
+    bars.append(button);
+  }
+  chart.append(bars);
+  el("charts").append(chart);
+}
+function appendDonut(title, column, groups) {
+  const total = groups.reduce((sum, group) => sum + group.count, 0);
+  if (!total) return;
+  const top = groups.filter(group => group.name).slice(0, chartColors.length);
+  const remaining = total - top.reduce((sum, group) => sum + group.count, 0);
+  if (remaining) top.push({name: "Outros ou sem informação", count: remaining, aggregate: true});
+  const chart = document.createElement("section");
+  const heading = document.createElement("h2");
+  const content = document.createElement("div");
+  const legend = document.createElement("div");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  chart.className = "chart";
+  chart.setAttribute("aria-label", title);
+  heading.textContent = title;
+  content.className = "donut";
+  legend.className = "donut-legend";
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("aria-hidden", "true");
+  let offset = 0;
+  top.forEach((group, index) => {
+    const share = group.count / total;
+    const deadlineClass = column === deadline ? classifyDeadline(group.name) : -1;
+    const color = group.aggregate ? "#778395" : deadlineClass >= 0
+      ? ["#c23942", "#a15c00", "#7456bd"][deadlineClass] : chartColors[index % chartColors.length];
+    const slice = document.createElementNS(svg.namespaceURI, "circle");
+    const tip = document.createElementNS(svg.namespaceURI, "title");
+    const label = document.createElement(group.aggregate ? "span" : "button");
+    const swatch = document.createElement("span");
+    const value = document.createElement("strong");
+    const summary = format.format(group.count) + " (" + percentage.format(share) + ")";
+    for (const [attribute, setting] of Object.entries({
+      cx: "50", cy: "50", r: "37", fill: "none", stroke: color, "stroke-width": "20",
+      pathLength: "1", "stroke-dasharray": share + " " + (1 - share),
+      "stroke-dashoffset": -offset, transform: "rotate(-90 50 50)",
+    })) slice.setAttribute(attribute, setting);
+    if (!group.aggregate) {
+      label.type = "button";
+      label.onclick = slice.onclick = () => drillDown(column, group.name);
+      slice.dataset.slice = String(index);
+    }
+    tip.textContent = group.name + ": " + summary;
+    slice.append(tip);
+    swatch.className = "swatch";
+    swatch.style.backgroundColor = color;
+    value.textContent = summary;
+    label.append(swatch, document.createTextNode(group.name), value);
+    legend.append(label);
+    svg.append(slice);
+    offset += share;
+  });
+  content.append(svg, legend);
+  chart.append(heading, content);
+  el("charts").append(chart);
+}
+function renderWorkload(groups) {
+  const head = el("workload-head");
+  const body = el("workload-body");
+  const labels = [owner, "Registros", ...(deadline ? deadlineGroups.map(([label]) => label) : [])];
+  head.replaceChildren();
+  body.replaceChildren();
+  for (const label of labels) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = label;
+    head.append(cell);
+  }
+  for (const group of groups) {
+    const row = body.insertRow();
+    const name = row.insertCell();
+    if (group.name) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = group.name;
+      button.onclick = () => drillDown(owner, group.name);
+      name.append(button);
+    } else name.textContent = "Sem responsável informado";
+    const counts = [group.count, ...(deadline ? group.deadlines : [])];
+    for (const count of counts) row.insertCell().textContent = format.format(count);
+  }
+}
+function renderAnalytics() {
+  for (const view of ["overview", "workload", "records"]) el(view).hidden = state.view !== view;
+  for (const button of el("views").querySelectorAll("button")) {
+    button.hidden = !views.includes(button.dataset.view);
+    button.setAttribute("aria-pressed", String(state.view === button.dataset.view));
+  }
+  if (state.view === "records") return;
+  const owners = owner ? groupVisible(owner) : [];
+  if (state.view === "workload") {
+    renderWorkload(owners);
+    return;
+  }
+  const flows = flow ? groupVisible(flow) : [];
+  el("metrics").replaceChildren();
+  el("charts").replaceChildren();
+  appendMetric("Registros", shown.length);
+  if (owner) appendMetric("Responsáveis", owners.filter(group => group.name).length, "good");
+  if (flow) appendMetric("Fluxos", flows.filter(group => group.name).length, "good");
+  if (deadline) {
+    const statuses = groupVisible(deadline);
+    const counts = deadlineGroups.map(() => 0);
+    for (const index of shown) {
+      const bucket = classifyDeadline(rows[index][deadlineIndex]);
+      if (bucket >= 0) counts[bucket]++;
+    }
+    const hasClassified = counts.some(Boolean);
+    if (hasClassified) deadlineGroups.forEach(([label], index) =>
+      appendMetric(label, counts[index], ["late", "today", "near"][index]));
+    if (owner) appendChart(hasClassified ? "Prazos por responsável" : "Registros por responsável", owner, owners, hasClassified);
+    appendDonut("Distribuição dos prazos", deadline, statuses);
+    if (flow) appendChart("Registros por fluxo", flow, flows);
+    if (deadlineType) appendChart(hasClassified ? "Prazos por tipo" : "Registros por tipo",
+      deadlineType, groupVisible(deadlineType), hasClassified);
+  } else if (flow) {
+    if (owner) appendChart("Registros por responsável", owner, owners);
+    appendDonut("Distribuição por fluxo", flow, flows);
+  } else if (owner) {
+    appendDonut("Distribuição por responsável", owner, owners);
+  }
 }
 function render(printAll = false) {
   const query = norm(state.query).trim();
@@ -159,7 +479,7 @@ function render(printAll = false) {
   }
   shown = rows.map((row, index) => index).filter(index => {
     const row = rows[index];
-    return data.filtros.every(name => !Object.hasOwn(state.filters, name) || row[columns.indexOf(name)] === state.filters[name])
+    return filterColumns.every(name => !Object.hasOwn(state.filters, name) || row[columns.indexOf(name)] === state.filters[name])
       && norm(row.join(" ")).includes(query);
   });
   columns.forEach((_, column) => {
@@ -189,13 +509,23 @@ function render(printAll = false) {
   el("prev").disabled = state.page <= 1;
   el("next").disabled = state.page >= last;
   el("csv").disabled = !shown.length;
+  renderAnalytics();
 }
 restore();
+el("theme").value = state.theme;
+document.documentElement.dataset.theme = state.theme;
+el("theme").onchange = () => {
+  state.theme = el("theme").value;
+  document.documentElement.dataset.theme = state.theme;
+  persist();
+};
 document.title = data.titulo + " · SPA";
 el("title").textContent = data.titulo;
 el("org").textContent = data.orgao;
 el("org").hidden = !data.orgao;
-el("reference").textContent = data.referencia;
+if (data.appsScript) {
+  el("refresh-help").textContent = "O painel apresenta a coleta publicada nesta versão. Atualizar recarrega o painel.";
+}
 el("meta").textContent = [data.fonte, data.ambiente, data.referencia,
   sections ? format.format(sections.length) + " seções" : format.format(rows.length) + " registros"].filter(Boolean).join(" · ");
 const check = data.conferencia;
@@ -207,7 +537,7 @@ if (state.previous) {
   notice.push(unchanged ? "Sem alterações desde " + state.previous.date + "." : "Dados atualizados.");
 }
 const controls = {};
-for (const name of data.filtros) {
+for (const name of filterColumns) {
   const values = [...new Set(rows.map(row => row[columns.indexOf(name)]))].filter(Boolean)
     .sort((a, b) => a.localeCompare(b, "pt-BR", {numeric: true}));
   if (Object.hasOwn(state.filters, name) && !values.includes(state.filters[name])) {
@@ -229,13 +559,14 @@ for (const name of data.filtros) {
   Object.defineProperty(controls, name, {value: select, enumerable: true});
 }
 for (const name of Object.keys(state.filters)) {
-  if (!data.filtros.includes(name)) {
+  if (!filterColumns.includes(name)) {
     notice.push("Filtro removido: " + name + ".");
     delete state.filters[name];
   }
 }
 el("notice").textContent = notice.join(" ");
 if (sections) {
+  el("records").hidden = true;
   el("table").hidden = el("pager").hidden = el("csv").hidden = true;
   el("sections").hidden = false;
   for (const section of sections) {
@@ -251,6 +582,14 @@ if (sections) {
     };
     block.append(title, content);
     el("sections").append(block);
+  }
+} else {
+  el("views").hidden = false;
+  for (const button of el("views").querySelectorAll("button")) {
+    button.onclick = () => {
+      state.view = button.dataset.view;
+      change(false);
+    };
   }
 }
 function change(resetPage = true) {
@@ -275,7 +614,7 @@ columns.forEach((name, index) => {
 el("search").value = state.query;
 el("search").oninput = () => { state.query = el("search").value; change(); };
 el("clear").onclick = () => {
-  state = {...initial, filters: {}};
+  state = {...initial, view: state.view, theme: state.theme, filters: {}};
   el("search").value = "";
   Object.values(controls).forEach(select => { select.value = ""; });
   change();
@@ -283,6 +622,11 @@ el("clear").onclick = () => {
 el("prev").onclick = () => { state.page--; change(false); };
 el("next").onclick = () => { state.page++; change(false); };
 el("refresh").onclick = () => { persist(true); location.reload(); };
+if (hosted) {
+  el("refresh").hidden = true;
+  refreshLink.hidden = false;
+  refreshLink.onclick = () => persist(true);
+}
 el("print").onclick = () => window.print();
 window.addEventListener("beforeprint", () => render(true));
 window.addEventListener("afterprint", () => render());
