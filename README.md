@@ -1,9 +1,12 @@
 # SPA Support
 
-**Versão 0.11.0**: as 16 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
+**Versão 0.12.0**: as 19 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
 
 ## Catálogo de skills
 
+- [`spa-banco-dados`](plugins/spa-support/skills/spa-banco-dados/SKILL.md) — Pesquisa na réplica pelo Metabase e preserva SQL, versões e diferenças.
+- [`spa-chamado-glpi`](plugins/spa-support/skills/spa-chamado-glpi/SKILL.md) — Consulta, prepara e, com confirmação, registra ou atualiza chamados no GLPI.
+- [`spa-dashboard`](plugins/spa-support/skills/spa-dashboard/SKILL.md) — Cria e revisa dashboards do SPA com perguntas SQL versionadas e validadas.
 - [`spa-fluxo-por-id`](plugins/spa-support/skills/spa-fluxo-por-id/SKILL.md) — Localiza um fluxo por ID ou código FLU.
 - [`spa-fluxo-por-nome`](plugins/spa-support/skills/spa-fluxo-por-nome/SKILL.md) — Localiza um fluxo por nome completo ou parcial.
 - [`spa-fluxos`](plugins/spa-support/skills/spa-fluxos/SKILL.md) — Analisa e ajusta passos, atores, regras, atributos e dependências de um fluxo.
@@ -24,6 +27,8 @@
 Para achar fluxos e passos na réplica da PGE-MT, use um MCP configurado separadamente e com acesso autorizado; em homologação, use a sessão do ambiente correspondente. Para RH, use as permissões do SPA. A réplica não executa alterações e não substitui os fluxos de permissão do aplicativo.
 
 ## Uso e conferência
+
+Em pesquisas de banco da PGE-MT, use a fonte PGEMT REPLICA pelo Metabase. Reuse uma coleção autorizada e separe uma subcoleção por estudo. Preserve a BASE v01, salve versões derivadas e anote o que mudou nos filtros, JOINs e resultados. Não grave na réplica.
 
 No Codex: `$spa-support:spa-fluxos`. No Claude Code: `/spa-support:spa-fluxos`. O host precisa disponibilizar sua própria ferramenta de navegador/computador e o usuário precisa estar conectado ao SPA. Veja [conexão do host](plugins/spa-support/skills/spa-fluxos/references/conexao-clients.md). Nenhum cliente é configurado automaticamente.
 

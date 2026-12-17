@@ -1,4 +1,4 @@
-# SPA Support · 0.11.0 sem robô
+# SPA Support · 0.12.0 sem robô
 
 Consultas e operações usam a sessão autorizada do navegador fornecido pelo host. Para configurar esse acesso, leia [Conectar pelo host](skills/spa-fluxos/references/conexao-clients.md). Antes de alterar, siga [contexto e conferência](references/operacao.md).
 

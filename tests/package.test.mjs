@@ -43,7 +43,7 @@ test('both marketplaces resolve to the same plugin with matching identities', as
 });
 
 test('all published skills have a matching frontmatter name', async () => {
-  const expected = ['spa-fluxo-por-id', 'spa-fluxo-por-nome', 'spa-fluxos', 'spa-levantamento-evidencia', 'spa-lote', 'spa-mesa-de', 'spa-mover-processos', 'spa-passo-por-id', 'spa-passo-por-nome', 'spa-pessoa-por-id', 'spa-pessoa-por-nome', 'spa-pessoa-por-people', 'spa-redundancia-atributo', 'spa-relatorio', 'spa-responsavel-original', 'spa-script'];
+  const expected = ['spa-banco-dados', 'spa-chamado-glpi', 'spa-dashboard', 'spa-fluxo-por-id', 'spa-fluxo-por-nome', 'spa-fluxos', 'spa-levantamento-evidencia', 'spa-lote', 'spa-mesa-de', 'spa-mover-processos', 'spa-passo-por-id', 'spa-passo-por-nome', 'spa-pessoa-por-id', 'spa-pessoa-por-nome', 'spa-pessoa-por-people', 'spa-redundancia-atributo', 'spa-relatorio', 'spa-responsavel-original', 'spa-script'];
   const base = resolve(pluginRoot, 'skills');
   const entries = await readdir(base, { withFileTypes: true });
   assert.deepEqual(entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(), expected);

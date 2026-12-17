@@ -1,6 +1,6 @@
 # Compatibilidade da candidata
 
-As 16 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote não inicia um segundo navegador. As permissões e os recursos de navegador são fornecidos pelo host; a presença no manifesto não comprova execução no cliente.
+As 19 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote não inicia um segundo navegador. As permissões e os recursos de navegador são fornecidos pelo host; a presença no manifesto não comprova execução no cliente.
 
 | Skills | Verificação realizada | Falta verificar |
 |---|---|---|
@@ -14,6 +14,9 @@ As 16 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote
 | Script | Salvar executou imediatamente as ações autorizadas. Em um registro de teste, Em andamento → Armazenado foi confirmado após recarga, com o responsável atual preservado | O teste não incluiu desarquivamento |
 | Redundância de atributo | Origens e vínculo conferidos em homologação; o caso de teste tinha uma só origem, com ID confirmado no catálogo e no atributo associado. HTML conferido com dados fictícios | Cenário positivo com múltiplas origens equivalentes |
 | Evidência | Roteiro e campos do documento conferidos; captura de tela feita em homologação | Fluxo completo até uma cópia de teste do documento, sem registrar chamado |
+| Banco de dados | SQL-base executado sem recorte no Metabase; teste em PostgreSQL embutido confirma fluxo, limites de data e vazio | Métricas novas exigem validar regra de negócio e recorte |
+| Dashboard | Coleção privada e pergunta BASE v01 conferidas no Metabase | Testar cada painel e vínculo de filtros com uma demanda definida |
+| GLPI | Roteiro e limites de gravação verificados no pacote | Nenhum ticket real foi aberto ou atualizado nesta revisão |
 | Relatório | Geração de HTML e ZIP Apps Script com dados fictícios, publicação privada por padrão | Importação do ZIP em Apps Script, se esse modo for habilitado |
 
 Ler e gravar em homologação não autoriza escrita na réplica de produção. O MCP opcional usa stdio e Node 24, recusa uma fonte primária e não é instalado pelo plugin. O histórico e os testes do robô removido ficam disponíveis no Git na versão 0.10.1.
