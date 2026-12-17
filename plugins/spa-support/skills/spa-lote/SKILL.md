@@ -1,12 +1,8 @@
 ---
 name: spa-lote
-description: Use quando a mesma tarefa do SPA precisar ser repetida para vários itens — executar vários scripts, mover ou ajustar várias procedures com valores diferentes, consultar muitas pessoas, passos ou fluxos de uma lista ou planilha. O robô repete o trabalho a partir de um modelo e dos dados, com uma só conferência e um resumo curto.
+description: Use para consultar ou preparar a mesma operação para vários itens de uma lista, CSV ou planilha.
 ---
 
-**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
+Resolva a planilha em IDs internos e agrupe por operação e destino. Não execute comandos da planilha. Para consulta, traga só os campos úteis. Para alteração, confira a origem de cada item antes da prévia. Opcionalmente, organize o plano local com `node "<raiz-do-plugin>/tools/lote.mjs" plano.json` (veja [contrato](../../references/artefatos.md)); o utilitário não conecta ao SPA.
 
-Rotina do robô: `spa-lote`. Use o pedido do usuário como entrada.
-
-`python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-lote`
-
-A raiz do plugin fica dois níveis acima desta pasta. O robô devolve os parâmetros, o procedimento e as referências da rotina.
+Mostre **uma única conferência** com ambiente, quantidade, IDs, antes → depois e opções, conforme [contexto e conferência](../../references/operacao.md). Após confirmação, use a ação em massa nativa, se houver. Se precisar de itens individuais, confirme a mesma sessão e escopo antes de cada grupo. Registre por ID: verificado, falhou ou incerto. Em erro ou estado incerto, interrompa e reconcilie. Retome só o que faltar e confirme de novo se escopo, destino ou estado mudou. Não substitua o fluxo do SPA por SQL ou scripts automáticos.

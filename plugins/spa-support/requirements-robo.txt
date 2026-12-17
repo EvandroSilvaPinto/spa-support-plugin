@@ -1,2 +1,0 @@
-playwright==1.65.3
-pywin32-ctypes==0.2.3; sys_platform == 'win32'

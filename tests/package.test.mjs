@@ -24,7 +24,7 @@ test('both marketplaces resolve to the same plugin with matching identities', as
   const portable = await json('plugins/spa-support/plugin.json');
   const claude = await json('plugins/spa-support/.claude-plugin/plugin.json');
   assert.equal(portable.name, 'spa-support');
-  assert.equal(portable.version, '0.10.0');
+  assert.match(portable.version, /^\d+\.\d+\.\d+$/);
   assert.equal(portable.version, (await json('package.json')).version);
   assert.equal(claude.name, portable.name);
   assert.equal(claude.version, portable.version);
@@ -55,9 +55,9 @@ test('all published skills have a matching frontmatter name', async () => {
   }
 });
 
-test('all packaged skill and robot reference links resolve within the plugin', async () => {
+test('all packaged skill and reference links resolve within the plugin', async () => {
   const skill = resolve(pluginRoot, 'skills');
-  const files = [...await allFiles(skill), ...await allFiles(resolve(pluginRoot, 'robo'))];
+  const files = [...await allFiles(skill), ...await allFiles(resolve(pluginRoot, 'references'))];
   assert.ok(files.some(f => f.endsWith(`${sep}SKILL.md`)));
   for (const path of files) {
     if (!path.endsWith('.md')) continue;
@@ -73,23 +73,16 @@ test('all packaged skill and robot reference links resolve within the plugin', a
   }
 });
 
-test('Antigravity prepares the shortcut at session start; no MCP process is installed', async () => {
-  const files = await allFiles(pluginRoot);
-  const antigravity = await json('plugins/spa-support/.antigravity-plugin/plugin.json');
-  assert.equal(antigravity.version, (await json('package.json')).version);
-  assert.deepEqual(await json('plugins/spa-support/hooks.json'), {
-    'spa-support-install': {
-      enabled: true,
-      SessionStart: [{type: 'command', command: 'python -B -m robo.installation', timeout: 15}],
-    },
-  });
-  await readFile(resolve(pluginRoot, 'robo/installation.py'));
-  assert.ok(!files.some(f => /(?:^|[/\\])\.?mcp\.json$/.test(f)));
-  for (const path of ['plugins/spa-support/plugin.json', 'plugins/spa-support/.claude-plugin/plugin.json']) {
-    const manifest = await json(path);
-    assert.equal(manifest.hooks, undefined);
-    assert.equal(manifest.mcpServers, undefined);
+test('hosts share the same version and do not install background tools', async () => {
+  const files=await allFiles(pluginRoot);
+  const pkg=await json('package.json');
+  for(const name of ['plugin.json','.claude-plugin/plugin.json','.antigravity-plugin/plugin.json']){
+    const man=await json('plugins/spa-support/'+name);
+    assert.equal(man.version,pkg.version);
+    assert.equal(man.hooks,undefined);
+    assert.equal(man.mcpServers,undefined);
   }
+  assert.ok(!files.some(f=>/(?:^|[/\\])(?:hooks|\.?mcp)\.json$/.test(f)));
 });
 
 test('public package excludes client discovery artifacts and local identity', async () => {

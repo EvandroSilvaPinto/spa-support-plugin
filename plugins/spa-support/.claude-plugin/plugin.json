@@ -1,10 +1,19 @@
 {
   "name": "spa-support",
-  "version": "0.10.1",
-  "description": "Configuração assistida de fluxos SPA pela interface: passos, atores, atributos, regras e dependências.",
-  "author": { "name": "EvandroSilvaPinto", "url": "https://github.com/EvandroSilvaPinto" },
+  "version": "0.11.0",
+  "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional.",
+  "author": {
+    "name": "EvandroSilvaPinto",
+    "url": "https://github.com/EvandroSilvaPinto"
+  },
   "homepage": "https://github.com/EvandroSilvaPinto/spa-support-plugin#readme",
   "repository": "https://github.com/EvandroSilvaPinto/spa-support-plugin",
   "license": "MIT",
-  "keywords": ["spa", "workflows", "suporte", "skills", "browser"]
+  "keywords": [
+    "spa",
+    "workflows",
+    "suporte",
+    "skills",
+    "browser"
+  ]
 }

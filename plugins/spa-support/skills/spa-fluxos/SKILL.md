@@ -1,12 +1,8 @@
 ---
 name: spa-fluxos
-description: "Use when working with SPA Coreplan workflow configuration through its web interface, including new or duplicated steps, actors, distribution, phases, attributes, transition rules, automations, comparison, and validation without database access."
+description: Use para mapear, comparar ou alterar passos, atores, regras, atributos e demais configurações de um fluxo.
 ---
 
-**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
+Confirme ambiente e fluxo conforme [contexto e conferência](../../references/operacao.md). Na leitura, use a sessão autenticada para validar contexto e dependências. A réplica autorizada ajuda a checar o catálogo, mas não é a fonte de alterações nem de homologação.
 
-Rotina do robô: `spa-fluxos`. Use o pedido do usuário como entrada.
-
-`python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-fluxos`
-
-A raiz do plugin fica dois níveis acima desta pasta. O robô devolve os parâmetros, o procedimento e as referências da rotina.
+Para criar, duplicar ou editar, inventarie origem e destino; compare fases, atores executores/destinatários, atributos, regras, próximas etapas, modelos e automações. Consulte [operações](references/operacoes.md) e [regras e atores](references/regras-e-atores.md) conforme o pedido. Não presuma clonagem nativa completa nem equivalência pelo nome. Mostre IDs, antes → depois e opções; só altere pela interface depois da confirmação explícita. Após salvar, reabra e verifique regra e expressão separadamente. Não execute gatilhos em produção para provar configuração.

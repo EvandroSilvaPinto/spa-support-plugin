@@ -1,12 +1,8 @@
 ---
 name: spa-relatorio
-description: Gerar ou atualizar relatórios do SPA Support em HTML interativo ou em pacote BI para o Google Apps Script. Aplicar quando outra skill fornecer os dados e respeitar formatos explícitos.
+description: Use para gerar ou atualizar um relatório interativo do SPA ou preparar pacote de BI para Apps Script.
 ---
 
-**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
+Use somente dados já coletados de fonte autorizada. Preserve o filtro, a origem, a data da coleta e a contagem distinta. Diferencie caso, andamento e etapa; sinalize cobertura incompleta. Siga [artefatos](../../references/artefatos.md) para gerar HTML único com busca, ordenação, filtros, CSV e impressão, ou ZIP de BI quando solicitado.
 
-Rotina do robô: `spa-relatorio`. Use o pedido do usuário como entrada. Para BI no Google Apps Script, use `output` com extensão `.zip`. Para abrir o visualizador localmente, use `.html`.
-
-`python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-relatorio`
-
-A raiz do plugin fica dois níveis acima desta pasta. O robô devolve os parâmetros, o procedimento e as referências da rotina.
+**Atualizar** recarrega a coleta do mesmo arquivo e preserva os filtros, sem consultar o SPA. Confira dados, links, total e filtros antes de entregar. Para o ZIP, gere apenas os arquivos; publicar e compartilhar são ações separadas.

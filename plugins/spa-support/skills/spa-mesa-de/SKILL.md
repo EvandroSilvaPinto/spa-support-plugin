@@ -1,12 +1,6 @@
 ---
 name: spa-mesa-de
-description: Abrir a mesa de trabalho de um usuário no SPA pelo campo The way, quando o usuário pedir para entrar como alguém ou acessar a mesa de uma pessoa.
+description: Use para abrir a mesa de trabalho de outra pessoa ou verificar qual mesa está ativa.
 ---
 
-**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
-
-Rotina do robô: `spa-mesa-de`. Use o pedido do usuário como entrada.
-
-`python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-mesa-de`
-
-A raiz do plugin fica dois níveis acima desta pasta. O robô devolve os parâmetros, o procedimento e as referências da rotina.
+Use a sessão do host e confira perfil, órgão e mesa conforme [contexto e conferência](../../references/operacao.md). Na Mesa de Trabalho ou na área da conta, localize o seletor exibido (por exemplo, The way), pesquise a pessoa e liste homônimos. Abrir outra mesa não equivale a trocar de usuário: não use “Entrar como” se o pedido for apenas consultar a mesa. Antes de trocar a mesa ou o perfil, mostre origem e destino e aguarde confirmação explícita. Use somente a opção permitida para a sessão; confirme de novo conta e mesa após a ação. Não altere processos.

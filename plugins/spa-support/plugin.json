@@ -1,23 +1,37 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spa-support",
-  "version": "0.10.1",
-  "description": "Suporte ao SPA com consultas, alterações e relatórios executados pelo robô Python no Chrome ou Edge.",
-  "author": { "name": "EvandroSilvaPinto", "url": "https://github.com/EvandroSilvaPinto" },
+  "version": "0.11.0",
+  "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional.",
+  "author": {
+    "name": "EvandroSilvaPinto",
+    "url": "https://github.com/EvandroSilvaPinto"
+  },
   "homepage": "https://github.com/EvandroSilvaPinto/spa-support-plugin#readme",
   "repository": "https://github.com/EvandroSilvaPinto/spa-support-plugin",
   "license": "MIT",
-  "keywords": ["spa", "workflows", "suporte", "skills", "browser"],
+  "keywords": [
+    "spa",
+    "workflows",
+    "suporte",
+    "skills",
+    "browser"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "SPA Support",
         "shortDescription": "Configurar fluxos pela interface do SPA",
-        "longDescription": "Skill de suporte para explicar, criar, editar e adaptar passos, atores, atributos e regras do SPA usando a sessão autorizada do navegador. Sem banco de dados ou servidor MCP obrigatório.",
+        "longDescription": "Consultas, alterações conferidas, evidências e relatórios do SPA. Usa a sessão autorizada do navegador do host e pode consumir um MCP de leitura configurado separadamente.",
         "developerName": "EvandroSilvaPinto",
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
-        "defaultPrompt": ["Use a skill spa-fluxos para analisar o fluxo aberto no SPA, sem alterar configurações até eu definir a tarefa."]
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Use a skill spa-fluxos para analisar o fluxo aberto no SPA, sem alterar configurações até eu definir a tarefa."
+        ]
       }
     }
   }

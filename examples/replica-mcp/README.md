@@ -1,0 +1,9 @@
+# MCP de leitura da réplica · piloto
+
+Executado isoladamente em Node 24, por stdio. A ferramenta `spa_consultar` não recebe SQL, não altera o SPA e não acessa registros de processos na réplica. Aplique `npm ci --ignore-scripts` e rode `npm test`. O modo padrão é fictício, com a fonte marcada em todo resultado. Um cliente de teste pode iniciar `node server.mjs`.
+
+Para habilitar consulta real, somente se existir acesso PostgreSQL direto autorizado: configure localmente `SPA_MCP_MODE=replica`, `SPA_REPLICA_DSN` e `SPA_MCP_FLOW_IDS` (lista explícita de IDs aprovados, separados por vírgula). Configure no cliente o ambiente do processo, não em arquivos versionados. A conexão usa TLS com verificação de certificado; utilize a configuração de confiança aprovada no ambiente. Use uma conta individual ou de serviço de leitura restrita ao escopo de configuração aprovado, nunca a credencial ampla do BI. O serviço confere se é réplica, se a transação é somente leitura e se o papel não é privilegiado, além de aplicar a lista local. A lista local é uma proteção complementar, não um substituto para os controles de acesso do SPA ou do banco.
+
+O adaptador admite somente `flows` e `steps`. Busca por ID, código ou nome; exige ao menos dois caracteres para nomes; limita o retorno a 10 registros e sinaliza quando há mais. Em passos, `fluxo_id` restringe a busca adicionalmente. A consulta a pessoas continua fictícia no MCP; dados reais de RH só no SPA com a permissão da sessão. Não há fallback oculto para outra fonte.
+
+Os testes exercitam o protocolo MCP, as consultas SQL em PostgreSQL embutido com dados sintéticos e a recusa de um servidor que não é réplica. A verificação real de catálogo foi feita separadamente no Metabase; esta aplicação ainda não abriu conexão própria com a réplica da PGE-MT.

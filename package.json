@@ -1,11 +1,13 @@
 {
   "name": "spa-support-marketplace",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
-  "description": "Validação do pacote de distribuição SPA Support; não é necessário npm para instalar o plugin.",
+  "description": "Validação do plugin SPA Support sem automação empacotada de navegador.",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },
-  "engines": { "node": ">=24.15.0 <25" }
+  "engines": {
+    "node": ">=24.15.0 <25"
+  }
 }

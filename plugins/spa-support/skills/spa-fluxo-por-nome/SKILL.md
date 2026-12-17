@@ -1,12 +1,10 @@
 ---
 name: spa-fluxo-por-nome
-description: Identificar o ID de um fluxo do SPA pelo nome completo ou parcial.
+description: Use para localizar fluxo do SPA por nome completo ou parcial.
 ---
 
-**Regra obrigatória — conferir antes de executar:** antes de qualquer ação que altere dados no SPA (mover, salvar, criar, editar, excluir, enviar, rodar lote ou script de alteração), apresente ao usuário, na conversa, um resumo para conferência — itens afetados (IDs e números), valores atuais e novos, opções marcadas ou deixadas em branco — e só execute após a confirmação explícita dele. Consultas somente leitura não precisam de confirmação.
+Na PGE-MT de produção, use `spa_consultar` (`tipo: fluxo`) na réplica autorizada: `por: nome`; liste homônimos sem adivinhar. Não use dados fictícios. Se `mais`, refine; falta de resultado vale só para o escopo consultado.
 
-Rotina do robô: `spa-fluxo-por-nome`. Use o pedido do usuário como entrada.
+Em homologação ou sem fonte adequada, use a sessão autenticada do SPA no ambiente solicitado. Confira usuário e mesa se visíveis. Não misture ambientes.
 
-`python "<raiz-do-plugin>/spa_robo.py" orientacao --rotina spa-fluxo-por-nome`
-
-A raiz do plugin fica dois níveis acima desta pasta. O robô devolve os parâmetros, o procedimento e as referências da rotina.
+Retorne nome, ID, código, fonte e link `/flows/{id}` da ficha confirmada. Só leitura.
