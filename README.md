@@ -1,11 +1,11 @@
 # SPA Support
 
-**Versão 0.12.0**: as 19 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
+**Versão 0.12.1**: a `spa-chamado-glpi` agora também parte de uma conversa no WhatsApp Web, pergunta os dados que não puder consultar e registra a solução, com conferência antes de cada gravação. As 19 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
 
 ## Catálogo de skills
 
 - [`spa-banco-dados`](plugins/spa-support/skills/spa-banco-dados/SKILL.md) — Pesquisa na réplica pelo Metabase e preserva SQL, versões e diferenças.
-- [`spa-chamado-glpi`](plugins/spa-support/skills/spa-chamado-glpi/SKILL.md) — Consulta, prepara e, com confirmação, registra ou atualiza chamados no GLPI.
+- [`spa-chamado-glpi`](plugins/spa-support/skills/spa-chamado-glpi/SKILL.md) — Consulta, prepara e, com confirmação, registra ou atualiza chamados no GLPI, inclusive a partir do WhatsApp Web, e adiciona a solução.
 - [`spa-dashboard`](plugins/spa-support/skills/spa-dashboard/SKILL.md) — Cria e revisa dashboards do SPA com perguntas SQL versionadas e validadas.
 - [`spa-fluxo-por-id`](plugins/spa-support/skills/spa-fluxo-por-id/SKILL.md) — Localiza um fluxo por ID ou código FLU.
 - [`spa-fluxo-por-nome`](plugins/spa-support/skills/spa-fluxo-por-nome/SKILL.md) — Localiza um fluxo por nome completo ou parcial.
