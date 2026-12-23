@@ -1,10 +1,10 @@
 ---
 name: spa-passo-por-nome
-description: Localizar IDs de passos do SPA pelo nome, inclusive dentro de um fluxo específico.
+description: Use para localizar passo do SPA por nome completo ou parcial.
 ---
 
-Use a interface do SPA na sessão autenticada do navegador, em modo de consulta. Trabalhe apenas com cadastros de configuração. Dispense banco de dados, conteúdo de processos e alterações.
+Na PGE-MT de produção, use `spa_consultar` (`tipo: passo`) na réplica autorizada: `por: nome`; liste homônimos sem adivinhar. Use `fluxo_id` quando confirmado. Não use dados fictícios. Se `mais`, refine; falta de resultado vale só para o escopo consultado.
 
-Abra o fluxo indicado e filtre a lista Passos do fluxo pelo nome ou trecho. Leia o nome e o código STP da própria linha: o filtro também pode encontrar o texto em Próximos passos. Percorra as páginas de resultados. Use o link do próprio passo. Para nomes repetidos, mostre cada ID com seu fluxo. Sem fluxo informado, use uma busca de configuração de passos se disponível ou peça o nome ou ID do fluxo para delimitar a pesquisa.
+Em homologação ou sem fonte adequada, use a sessão autenticada do SPA no ambiente solicitado. Confira usuário e mesa se visíveis. Não misture ambientes.
 
-Responda em uma frase, por exemplo: “O passo **{nome oficial}** tem o ID **{id}** no fluxo **{fluxo}**.” Acrescente o link da ficha verificada. Se a sessão, a permissão ou a abrangência da busca impedir a confirmação, descreva o limite observado. Nunca atribua um ID por semelhança ou a partir de um exemplo anterior.
+Retorne nome, ID, código, fonte e link `/steps/{id}/edit` da ficha confirmada. Só leitura.

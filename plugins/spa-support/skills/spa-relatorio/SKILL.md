@@ -1,20 +1,14 @@
 ---
 name: spa-relatorio
-description: Gerar ou atualizar qualquer relatório solicitado ao SPA Support. O formato padrão é um arquivo HTML interativo, inclusive quando outra skill do plugin fornece os dados. Respeitar pedidos explícitos de outro formato.
+description: Use para gerar ou atualizar um relatório interativo do SPA ou preparar pacote de BI para Apps Script.
 ---
 
-# Relatórios do SPA
+Use somente dados já coletados de fonte autorizada. Preserve o filtro, a origem, a data da coleta e a contagem distinta. Diferencie caso, andamento e etapa; sinalize cobertura incompleta. Siga [artefatos](../../references/artefatos.md) para gerar HTML único com busca, ordenação, filtros, CSV e impressão, ou ZIP de BI quando solicitado.
 
-Entregue o arquivo .html pronto para abrir no navegador e um link para ele. Aplique este padrão também a pedidos de atualização de um relatório anterior. Uma consulta pontual ou um pedido de IDs separados por vírgula pode ser respondido diretamente no formato solicitado.
+**Atualizar** recarrega a coleta do mesmo arquivo e preserva os filtros, sem consultar o SPA. Confira dados, links, total e filtros antes de entregar. Para o ZIP, gere apenas os arquivos; publicar e compartilhar são ações separadas.
 
-## Dados e cobertura
+## Entrega
 
-Use a consulta ou a skill do SPA adequada ao assunto. Preserve os filtros do pedido e informe no relatório a fonte, o momento de referência e a quantidade de registros. Para processos, diferencie passo atual de passo executado e data de recebimento de data de andamento. Se o usuário indicar uma consulta aberta, confira seus filtros e percorra todas as páginas. Compare o total exibido com os IDs distintos do conjunto coletado. Se houver divergência, reconcilie os dados ou identifique a cobertura parcial. Em atualizações baseadas em arquivo já coletado, indique a data dessa coleta.
+Entregue um arquivo HTML autônomo e um link, inclusive ao atualizar, salvo quando o pedido indicar outro formato. Uma consulta pontual ou lista de IDs pode ser entregue diretamente no formato solicitado. Identifique data de recebimento e data do andamento separadamente. Em consultas paginadas, compare a contagem da fonte aos IDs distintos coletados.
 
-## Entrega interativa
-
-- Gere um HTML autônomo em português, com estilos e interações locais. Escape os valores vindos do SPA ao montar o HTML. Use somente os campos necessários ao pedido.
-- Para tabelas, inclua busca, ordenação por coluna, contagem de resultados visíveis e filtros pelos campos relevantes, como responsável ou fluxo. Em relatórios descritivos, organize os assuntos em seções expansíveis com busca.
-- Para processos, mostre o ID da procedure com link para a ficha no ambiente consultado. Preserve identificadores como texto e ordene datas e quantidades pelos seus valores.
-- Em relatórios tabulares, permita exportar a seleção filtrada em CSV. Ofereça uma versão de impressão legível. Indique quando a consulta está vazia e quando os filtros locais ocultam todos os resultados.
-- Antes da entrega, abra o arquivo, confira totais e links e teste busca, filtros e ordenação com os dados disponíveis. Ao atualizar, substitua também contagens, critérios e datas apresentados no HTML.
+Em tabelas de processos, vincule o ID da procedure à ficha do ambiente consultado. Preserve identificadores como texto e ordene datas e quantidades por valor. Mostre a contagem visível e diferencie uma consulta vazia de filtros que ocultam resultados. Use seções expansíveis para assuntos descritivos. Antes de entregar, verifique busca, ordenação, filtros e links.

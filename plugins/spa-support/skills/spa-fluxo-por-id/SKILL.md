@@ -1,10 +1,10 @@
 ---
 name: spa-fluxo-por-id
-description: Encontrar o nome oficial de um fluxo do SPA por ID numérico ou código FLU.
+description: Use para localizar fluxo do SPA por ID numérico ou código FLU.
 ---
 
-Use a interface do SPA na sessão autenticada do navegador, em modo de consulta. Trabalhe apenas com cadastros de configuração. Dispense banco de dados, conteúdo de processos e alterações.
+Na PGE-MT de produção, use `spa_consultar` (`tipo: fluxo`) na réplica autorizada: `por: id` para ID ou `por: codigo` para FLU. Não use dados fictícios. Se `mais`, refine; falta de resultado vale só para o escopo consultado.
 
-Aceite número ou FLU seguido de dígitos, interpretando os zeros à esquerda como formatação. No catálogo Fluxos de Trabalho, procure o link cujo destino termina exatamente em /flows/{id}. Se necessário, abra a ficha na mesma instância usando o padrão de endereço confirmado no catálogo. Confira o código FLU e o campo Nome em Dados do fluxo.
+Em homologação ou sem fonte adequada, use a sessão autenticada do SPA no ambiente solicitado. Confira usuário e mesa se visíveis. Não misture ambientes.
 
-Responda em uma frase, por exemplo: “O fluxo de ID **{id}** se chama **{nome oficial}**.” Acrescente o link da ficha verificada. Se a sessão, a permissão ou a abrangência da busca impedir a confirmação, descreva o limite observado. Nunca atribua um ID por semelhança ou a partir de um exemplo anterior.
+Retorne nome, ID, código, fonte e link `/flows/{id}` da ficha confirmada. Só leitura.

@@ -1,4 +1,7 @@
 node_modules/
+__pycache__/
+.venv/
+graphify-out/
 .env
 .env.*
 !.env.example

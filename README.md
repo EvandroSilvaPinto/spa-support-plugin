@@ -1,131 +1,71 @@
 # SPA Support
 
-Plugin de suporte para configurar fluxos do **SPA Coreplan pela interface do navegador**, com a skill **spa-fluxos**. Compatível com o empacotamento do Codex e do Claude Code.
+**Versão 0.13.0**: entrar com um usuário e abrir a mesa de alguém agora são rotinas separadas. “Entre com o usuário João” usa a nova `spa-entrar-como`, pela página `/do_you_know_the_way`. “Abra a mesa (ou a caixa) de João” usa a `spa-mesa-de`, pelo seletor de mesa da conta conectada, sem trocar de usuário. A `spa-chamado-glpi` passou a definir o tipo do chamado: melhoria no sistema é Requisição; alteração no fluxo, erro ou bug é Incidente.
 
-Não exige banco, Metabase, chave de API nem servidor MCP próprio. O acesso ao SPA usa o navegador conectado ao assistente e a conta de cada suporte.
+As 20 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
 
-## Instalar pelo próprio chat
+## Catálogo de skills
 
-Compartilhe este repositório e peça ao assistente:
+- [`spa-banco-dados`](plugins/spa-support/skills/spa-banco-dados/SKILL.md) — Pesquisa na réplica pelo Metabase e preserva SQL, versões e diferenças.
+- [`spa-chamado-glpi`](plugins/spa-support/skills/spa-chamado-glpi/SKILL.md) — Consulta, prepara e, com confirmação, registra ou atualiza chamados no GLPI, inclusive a partir do WhatsApp Web, e adiciona a solução.
+- [`spa-dashboard`](plugins/spa-support/skills/spa-dashboard/SKILL.md) — Cria e revisa dashboards do SPA com perguntas SQL versionadas e validadas.
+- [`spa-entrar-como`](plugins/spa-support/skills/spa-entrar-como/SKILL.md) — Entra no SPA com outro usuário pela página The way, após conferência.
+- [`spa-fluxo-por-id`](plugins/spa-support/skills/spa-fluxo-por-id/SKILL.md) — Localiza um fluxo por ID ou código FLU.
+- [`spa-fluxo-por-nome`](plugins/spa-support/skills/spa-fluxo-por-nome/SKILL.md) — Localiza um fluxo por nome completo ou parcial.
+- [`spa-fluxos`](plugins/spa-support/skills/spa-fluxos/SKILL.md) — Analisa e ajusta passos, atores, regras, atributos e dependências de um fluxo.
+- [`spa-levantamento-evidencia`](plugins/spa-support/skills/spa-levantamento-evidencia/SKILL.md) — Prepara evidências e o documento de manutenção. Não registra nem atualiza tickets no GLPI.
+- [`spa-lote`](plugins/spa-support/skills/spa-lote/SKILL.md) — Prepara e confere tarefas repetidas; usa a ação em massa do SPA quando disponível.
+- [`spa-mesa-de`](plugins/spa-support/skills/spa-mesa-de/SKILL.md) — Abre a mesa ou caixa de outra pessoa pelo seletor da conta conectada, sem trocar de usuário.
+- [`spa-mover-processos`](plugins/spa-support/skills/spa-mover-processos/SKILL.md) — Move processos para outro passo e/ou responsável, após conferência.
+- [`spa-passo-por-id`](plugins/spa-support/skills/spa-passo-por-id/SKILL.md) — Localiza um passo por ID ou código STP.
+- [`spa-passo-por-nome`](plugins/spa-support/skills/spa-passo-por-nome/SKILL.md) — Localiza passos por nome completo ou parcial, com filtro opcional por fluxo.
+- [`spa-pessoa-por-id`](plugins/spa-support/skills/spa-pessoa-por-id/SKILL.md) — Localiza a pessoa do RH pelo ID do usuário.
+- [`spa-pessoa-por-nome`](plugins/spa-support/skills/spa-pessoa-por-nome/SKILL.md) — Localiza a pessoa do RH por nome completo ou parcial.
+- [`spa-pessoa-por-people`](plugins/spa-support/skills/spa-pessoa-por-people/SKILL.md) — Localiza a pessoa do RH pelo ID da pessoa (People).
+- [`spa-redundancia-atributo`](plugins/spa-support/skills/spa-redundancia-atributo/SKILL.md) — Compara origens de atributos e propõe substituições equivalentes.
+- [`spa-relatorio`](plugins/spa-support/skills/spa-relatorio/SKILL.md) — Gera relatório HTML interativo ou pacote de BI para Apps Script.
+- [`spa-responsavel-original`](plugins/spa-support/skills/spa-responsavel-original/SKILL.md) — Confere e atualiza o responsável original com a rotina autorizada.
+- [`spa-script`](plugins/spa-support/skills/spa-script/SKILL.md) — Revisa scripts fornecidos e orienta armazenamento pelo mecanismo autorizado do SPA.
 
-> Instale o plugin SPA Support de https://github.com/EvandroSilvaPinto/spa-support-plugin. Leia o README e os manifests, use a instalação nativa adequada ao cliente em que estamos e confira que spa-fluxos ficou disponível. Não altere o SPA nem habilite permissões amplas. Se faltar acesso a terminal ou instalação de plugins, explique o passo manual necessário.
+Para achar fluxos e passos na réplica da PGE-MT, use um MCP configurado separadamente e com acesso autorizado; em homologação, use a sessão do ambiente correspondente. Para RH, use as permissões do SPA. A réplica não executa alterações e não substitui os fluxos de permissão do aplicativo.
 
-Em clientes com terminal e instalação de plugins habilitados, o assistente pode executar os comandos abaixo. A instalação respeita as aprovações e políticas do cliente. Um link do GitHub, sozinho, não instala software em qualquer chat nem adiciona o plugin aos catálogos públicos dos fornecedores.
+## Uso e conferência
 
-## Claude Code
+Em pesquisas de banco da PGE-MT, use a fonte PGEMT REPLICA pelo Metabase. Reuse uma coleção autorizada e separe uma subcoleção por estudo. Preserve a BASE v01, salve versões derivadas e anote o que mudou nos filtros, JOINs e resultados. Não grave na réplica.
 
-Na conversa do Claude Code:
+No Codex: `$spa-support:spa-fluxos`. No Claude Code: `/spa-support:spa-fluxos`. O host precisa disponibilizar sua própria ferramenta de navegador/computador e o usuário precisa estar conectado ao SPA. Veja [conexão do host](plugins/spa-support/skills/spa-fluxos/references/conexao-clients.md). Nenhum cliente é configurado automaticamente.
 
-```text
-/plugin marketplace add EvandroSilvaPinto/spa-support-plugin
-/plugin install spa-support@spa-support-marketplace
-```
+### Entrar com um usuário ou abrir uma mesa
 
-Ou peça ao assistente para executar no terminal:
+| Pedido | Skill | Caminho no SPA | Conta conectada |
+|---|---|---|---|
+| “Entre com o usuário João” | `spa-entrar-como` | `/do_you_know_the_way` → **The way** → **Gimme the way** | Passa a agir como João |
+| “Abra a mesa de João” ou “acesse a caixa de João” | `spa-mesa-de` | `/workspace` → seletor **Minha mesa** | Continua a mesma |
 
-```sh
-claude plugin marketplace add EvandroSilvaPinto/spa-support-plugin
-claude plugin install spa-support@spa-support-marketplace --scope user
-```
+As duas perguntam em caso de homônimos e esperam confirmação antes da troca. Se a mesa não estiver no seletor, a `spa-mesa-de` avisa e não troca de usuário por conta própria. O acesso a cada recurso depende das permissões da conta. O roteiro da `spa-entrar-como` ainda não foi executado ao vivo nesta versão.
 
-Inicie uma nova sessão e use:
+### Conferência
 
-```text
-/spa-support:spa-fluxos
-```
+Consultas são diretas. Para alterações, mostre ambiente, IDs, valores atuais → propostos e opções; espere confirmação explícita antes da ação. Confira o resultado antes de repetir. Lotes usam ação em massa nativa quando disponível ou execução assistida no host, não execução autônoma por um programa paralelo.
 
-Para acessar o navegador, habilite a integração oficial Claude in Chrome com `/chrome` ou inicie `claude --chrome`. A extensão, autenticação e plano compatíveis são requisitos separados do plugin. Veja a [documentação oficial do Chrome](https://code.claude.com/docs/en/chrome).
+Os [utilitários locais](plugins/spa-support/references/artefatos.md) geram uma prévia de lote, HTML e ZIP para Apps Script sem acessar o SPA. Não publicam nada. O relatório “Atualizar” recarrega a coleta existente, preservando filtros. O modo de atualização só substitui arquivos gerados pelo modelo compatível e preserva o original quando a coleta é inválida.
 
-## Codex
 
-Peça ao assistente para executar no terminal local:
+### Redistribuição e relatórios
 
-```sh
-codex plugin marketplace add EvandroSilvaPinto/spa-support-plugin
-codex plugin add spa-support@spa-support-marketplace
-```
+Para equilibrar a carga entre dois responsáveis, conte processos distintos por responsável e confirme que a coleta cobriu todas as páginas. Para relatórios, entregue HTML interativo também nas atualizações, salvo quando o pedido especificar outro formato.
 
-Inicie uma nova sessão e peça:
-
-```text
-Use $spa-support:spa-fluxos para analisar o fluxo aberto no SPA. Primeiro explique os atores, destinatários e regras; não altere nada.
-```
-
-Em superfícies sem esses comandos, use o gerenciador de plugins/marketplaces oferecido pelo host. Não há promessa de instalação por URL no ChatGPT comum ou em uma superfície que não permita plugins de repositório. A distribuição usa os formatos oficiais de [plugins OpenAI](https://developers.openai.com/plugins/build/plugins) e [marketplaces Claude Code](https://code.claude.com/docs/en/plugin-marketplaces).
-
-## O que a skill cobre
-
-- Explicar, mapear, comparar e diagnosticar configurações de fluxos.
-- Preparar e aplicar criação/edição de passos e atributos pelas telas disponíveis.
-- Adaptar duplicações, conferindo **executores**, **destinatários** e **associações dos atores** separadamente.
-- Revisar regras de habilitação, sequências, próximos passos, fases e condições de falha.
-- Examinar dependências de modelos, listas, variáveis, gatilhos, comunicações e recorrências.
-- Reabrir objetos após salvar e registrar o que foi confirmado ou permaneceu pendente.
-
-Exemplo de pedido:
-
-> Duplique o passo [código] do fluxo [nome] para o núcleo [destino]. Preserve a origem, confira os atores e recursos do destino e adapte regras, atributos, fases e próximos passos. Antes de criar, confira se já existe um equivalente. Aplique pela interface a configuração definida no pedido.
-
-Não reutiliza atores só pela semelhança dos nomes. Não confunde destinatários da distribuição com quem pode executar a ação. Não exige acesso ao banco para validar o que está visível.
-
-## Alcance e limites
-
-Os controles foram estudados em SPA v84.3.3. O pacote público usa exemplos fictícios e não inclui inventários, configurações reais, consultas SQL, credenciais ou sessões de clientes. Revalide os controles na versão e na conta utilizadas.
-
-Ações no modelador podem persistir imediatamente; a skill diferencia configuração e execução em processo. Uma criação, alteração, ativação ou duplicação real só deve ocorrer no escopo da tarefa solicitada, com as aprovações aplicáveis. Não se testa configuração acionando gatilhos ou processos de produção.
-
-A descoberta não testou salvamento nem profundidade da cópia nativa no SPA. A skill orienta a inspeção da versão atual, reconstrução pela interface quando apropriado e verificação do resultado. Não promete clonagem nativa onde ela não foi observada.
-
-## Estrutura
-
-```text
-.agents/plugins/marketplace.json        # catálogo Codex
-.claude-plugin/marketplace.json         # catálogo Claude Code
-plugins/spa-support/
-  plugin.json                          # manifest portable/OpenAI
-  .claude-plugin/plugin.json           # manifest Claude Code
-  skills/spa-fluxos/                   # uma única skill para ambos
-examples/support-demo/                 # servidor MCP fictício anterior, opcional
-tests/                                # validação do empacotamento público
-```
-
-O exemplo MCP não é carregado na instalação do plugin. Ele preserva o código demonstrativo anterior e seus testes, sem adicionar dependências ao uso de spa-fluxos. Veja [o exemplo](examples/support-demo/README.md).
-
-## Verificação e atualização
-
-Para quem mantém o repositório, Node 24.15.x é usado nos testes:
+## Validação
 
 ```sh
 npm test
-claude plugin validate . --strict
-claude plugin validate plugins/spa-support --strict
+cd examples/replica-mcp
+npm ci --ignore-scripts
+npm test
 ```
 
-Confira os [resultados e limites de compatibilidade](docs/compatibilidade.md). Para uma nova versão, altere a versão nos dois manifests do plugin e na validação. No Claude Code, versões de manifest controlam atualização do cache; não mantenha a mesma versão para uma mudança publicada.
+Em homologação, a edição reversível de passo e a movimentação de ida e volta individual e em lote foram verificadas. Também foram verificados a troca e o retorno de mesa, a alteração reversível de responsável original e o status Armazenado em um registro de teste. Salvar nas rotinas de script executou a ação imediatamente. A conferência de movimentação usa o ID da linha; “Último Movimento” pode mostrar o rótulo de retorno do passo. Para saber o que ainda não foi validado ao vivo, consulte [a matriz de validação](docs/compatibilidade.md).
 
-Atualizar no cliente:
+Leia [a migração](docs/migracao-sem-robo.md) e [os limites do pacote](docs/compatibilidade.md). As rotinas que alteram o SPA só devem ser validadas em homologação com dados de teste e revisão explícita. Uma checagem do pacote não prova paridade das telas. Esta versão não desinstala versões anteriores. Para manter o pacote, atualize este README no mesmo commit de cada mudança.
 
-```sh
-claude plugin marketplace update spa-support-marketplace
-claude plugin update spa-support@spa-support-marketplace
-```
-
-```sh
-codex plugin marketplace upgrade spa-support-marketplace
-codex plugin add spa-support@spa-support-marketplace
-```
-
-Reabra a sessão após atualizar. Não é necessário alterar manualmente permissões, arquivos de login ou configurações globais para usar a skill.
-
-Licença [MIT](LICENSE). Projeto independente; não é um plugin oficial da Coreplan, OpenAI ou Anthropic.
-
-## Consultas por nome ou ID
-
-| Pedido | Skill |
-| --- | --- |
-| Qual é o ID do fluxo pelo nome? | `spa-fluxo-por-nome` |
-| Como se chama o fluxo com este ID ou código FLU? | `spa-fluxo-por-id` |
-| Qual é o ID deste passo dentro do meu fluxo? | `spa-passo-por-nome` |
-| Como se chama o passo com este ID ou código STP? | `spa-passo-por-id` |
-
-A resposta inclui o nome oficial, o ID e o link da ficha consultada. Quando vários nomes correspondem à busca, a skill apresenta as opções.
+Licença [MIT](LICENSE). Projeto independente.

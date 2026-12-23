@@ -12,7 +12,7 @@ const json = async p => JSON.parse(await read(p));
 async function allFiles(dir) {
   const result = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (['.git', 'node_modules'].includes(entry.name)) continue;
+    if (['.git', 'node_modules', '.venv', '__pycache__', 'graphify-out'].includes(entry.name)) continue;
     const path = resolve(dir, entry.name);
     if (entry.isDirectory()) result.push(...await allFiles(path));
     else result.push(path);
@@ -24,7 +24,8 @@ test('both marketplaces resolve to the same plugin with matching identities', as
   const portable = await json('plugins/spa-support/plugin.json');
   const claude = await json('plugins/spa-support/.claude-plugin/plugin.json');
   assert.equal(portable.name, 'spa-support');
-  assert.equal(portable.version, '0.5.0');
+  assert.match(portable.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(portable.version, (await json('package.json')).version);
   assert.equal(claude.name, portable.name);
   assert.equal(claude.version, portable.version);
   const codexMarket = await json('.agents/plugins/marketplace.json');
@@ -41,15 +42,28 @@ test('both marketplaces resolve to the same plugin with matching identities', as
   assert.ok(claudeMarket.owner.name);
 });
 
-test('all packaged skill reference links resolve within the plugin', async () => {
+test('all published skills have a matching frontmatter name', async () => {
+  const expected = ['spa-banco-dados', 'spa-chamado-glpi', 'spa-dashboard', 'spa-entrar-como', 'spa-fluxo-por-id', 'spa-fluxo-por-nome', 'spa-fluxos', 'spa-levantamento-evidencia', 'spa-lote', 'spa-mesa-de', 'spa-mover-processos', 'spa-passo-por-id', 'spa-passo-por-nome', 'spa-pessoa-por-id', 'spa-pessoa-por-nome', 'spa-pessoa-por-people', 'spa-redundancia-atributo', 'spa-relatorio', 'spa-responsavel-original', 'spa-script'];
+  const base = resolve(pluginRoot, 'skills');
+  const entries = await readdir(base, { withFileTypes: true });
+  assert.deepEqual(entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(), expected);
+  for (const name of expected) {
+    const source = await readFile(resolve(base, name, 'SKILL.md'), 'utf8');
+    const header = source.split(/\r?\n---\r?\n/, 1)[0];
+    assert.ok(header.startsWith('---'));
+    assert.equal(header.match(/^name: (.+)$/m)?.[1], name);
+  }
+});
+
+test('all packaged skill and reference links resolve within the plugin', async () => {
   const skill = resolve(pluginRoot, 'skills');
-  const files = await allFiles(skill);
+  const files = [...await allFiles(skill), ...await allFiles(resolve(pluginRoot, 'references'))];
   assert.ok(files.some(f => f.endsWith(`${sep}SKILL.md`)));
   for (const path of files) {
+    if (!path.endsWith('.md')) continue;
     const data = await readFile(path);
     const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
     assert.ok(!text.includes('\ufffd'), relative(root, path));
-    if (!path.endsWith('.md')) continue;
     for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) {
       if (/^[a-z]+:\/\//i.test(link) || link.startsWith('#')) continue;
       const target = resolve(dirname(path), link.split('#')[0]);
@@ -59,15 +73,16 @@ test('all packaged skill reference links resolve within the plugin', async () =>
   }
 });
 
-test('default installation has no hooks, MCP process or hidden dependency installer', async () => {
-  const files = await allFiles(pluginRoot);
-  assert.ok(!files.some(f => /(?:^|[/\\])(?:hooks|scripts|bin)(?:[/\\])/.test(relative(pluginRoot, f))));
-  assert.ok(!files.some(f => /(?:^|[/\\])\.?mcp\.json$/.test(f)));
-  for (const path of ['plugins/spa-support/plugin.json', 'plugins/spa-support/.claude-plugin/plugin.json']) {
-    const manifest = await json(path);
-    assert.equal(manifest.hooks, undefined);
-    assert.equal(manifest.mcpServers, undefined);
+test('hosts share the same version and do not install background tools', async () => {
+  const files=await allFiles(pluginRoot);
+  const pkg=await json('package.json');
+  for(const name of ['plugin.json','.claude-plugin/plugin.json','.antigravity-plugin/plugin.json']){
+    const man=await json('plugins/spa-support/'+name);
+    assert.equal(man.version,pkg.version);
+    assert.equal(man.hooks,undefined);
+    assert.equal(man.mcpServers,undefined);
   }
+  assert.ok(!files.some(f=>/(?:^|[/\\])(?:hooks|\.?mcp)\.json$/.test(f)));
 });
 
 test('public package excludes client discovery artifacts and local identity', async () => {

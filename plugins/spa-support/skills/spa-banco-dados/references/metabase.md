@@ -1,0 +1,9 @@
+# Pesquisas e versões no Metabase
+
+1. Confirme **PGEMT REPLICA**. Use uma coleção de trabalho pessoal ou outra coleção cuja audiência o solicitante tenha autorizado; não publique para a coleção geral. Reuse a raiz de pesquisas do órgão e crie ou reaproveite uma subcoleção nomeada pelo tema. Não guarde scripts nem resultados reais no Git.
+2. Duplique o modelo como `BASE v01 · <tema>`. O modelo mestre e a BASE da pesquisa devem ficar intactos depois de fixados. Guarde na coleção as cópias efetivamente usadas, inclusive as intermediárias que explicam a mudança, com nomes `v02 · <mudança>`, `v03 · <mudança>`. Não sobrescreva nem reutilize uma pergunta que já alimenta um painel. Se não puder salvar na coleção pretendida, reporte o bloqueio sem mudar permissões.
+3. Na descrição da pergunta, aponte a versão anterior e registre: filtros e JOINs alterados, campos, unidade, regra, datas/fuso, o que mudou antes → depois e o motivo. Explique o efeito esperado; registre o efeito medido e divergências. Não use só o histórico automático do Metabase como trilha da decisão.
+4. Compare as versões no mesmo recorte: período, população, fonte, filtros e estado da réplica. Confira total e distintos, linhas sem vínculo, duplicações, vazios e bordas. Registre diferenças de coleta ou atraso da réplica. Antes da decisão de publicação, confirme a versão exata usada no painel e a audiência.
+5. Para poupar tokens, reaproveite a pergunta validada; retorne só totais, diferenças, poucos exemplos indispensáveis e links. Não use SQL livre fora da sessão autorizada, não varra tabelas por conveniência, não envie amostras privadas no Git.
+
+**Registro por versão:** anterior → nova; mudança (antes → depois); motivo; unidade e parâmetros; total anterior/novo/delta; verificações, data e limitações; link da pergunta e dos painéis que usam a versão.

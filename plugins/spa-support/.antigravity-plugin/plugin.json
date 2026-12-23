@@ -1,0 +1,7 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "spa-support",
+  "displayName": "SPA Support",
+  "version": "0.13.0",
+  "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional."
+}
