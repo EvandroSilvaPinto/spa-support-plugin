@@ -1,6 +1,6 @@
 {
   "name": "spa-support",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional.",
   "author": {
     "name": "EvandroSilvaPinto",

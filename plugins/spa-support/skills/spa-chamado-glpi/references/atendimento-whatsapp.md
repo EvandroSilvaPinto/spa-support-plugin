@@ -24,11 +24,16 @@ Para cada campo abaixo, use o valor dito pelo usuário. Quando o valor não foi 
 | Conversa de origem | Número do WhatsApp e data ("hoje", "ontem") | Perguntar o número e o período |
 | Título | Causa da queixa, deduzida da conversa | Propor e pedir para conferir |
 | Descrição | Queixa do usuário, no texto padrão do GLPI | Montar a partir da conversa e pedir para conferir |
-| Tipo | Pedido do usuário | Perguntar (Incidente ou Requisição) |
+| Tipo | Pedido do usuário | Aplicar a regra de tipo abaixo; perguntar só se o caso não se encaixar |
 | Categoria | Pedido do usuário | Pesquisar as opções e pedir para escolher |
 | Requerente | Pedido do usuário | Pegar o nome no contato do WhatsApp, confirmar no SPA e pedir para conferir |
 | Atribuído | Pedido do usuário ("eu" = usuário conectado no GLPI) | Perguntar |
 | Paliativo e solução | Relato do usuário | Perguntar; não deduzir a solução só pela conversa |
+
+**Regra de tipo:**
+
+- **Requisição:** melhoria no sistema.
+- **Incidente:** qualquer alteração no fluxo (ex.: configurar passo, ator ou regra), erro ou bug.
 
 Quando o GLPI mostrar homônimos (requerente, atribuído, categoria), mostre as opções com o identificador `(ID)` e o e-mail exibido e pergunte qual é. Se nenhuma bater com o nome informado, pergunte antes de escolher.
 
@@ -62,7 +67,7 @@ GLPI: o endereço não faz parte deste pacote. Use a aba do GLPI já aberta no C
    - **Dados do usuário:** nome completo e e-mail do requerente.
 
    O editor é TinyMCE. Leia o modelo com `tinymce.get()` (editor cujo id começa com `content_`) e grave com `setContent` + `save()`. O id do editor muda quando o formulário recarrega (entidade, categoria, atores): busque o editor de novo antes de cada alteração.
-4. **Tipo:** confira o valor (Incidente é o padrão).
+4. **Tipo:** selecione conforme a regra de tipo (Regra 1) e confira o valor; Incidente é o padrão do formulário.
 5. **Categoria:** abra o campo e pesquise por palavra-chave (ex.: "distrib", "redistrib", nome do cliente). Mostre as opções relevantes com o caminho completo e o ID e peça para escolher, se o usuário não tiver definido. Pode haver uma categoria geral (ex.: `PROCESSOS › MEUS PROCESSOS › PASSO NÃO DISPONÍVEL › FALHA NA REDISTRIBUIÇÃO`) e outra própria da entidade (ex.: `CATEGORIA DO SERVIÇO › COLETA DE ERRO / FALHA › DISTRIBUIÇÃO DE PROCESSOS`); mostre as duas quando existirem.
 6. **Requerente e Atribuído:** na seção Atores, pesquise pelo sobrenome para reduzir homônimos e escolha pela opção que mostra ID e e-mail. Cada escolha recarrega a seção: busque os campos de novo antes da próxima.
 7. **Verificar antes de conferir:** leia o `FormData` do formulário e confirme `name`, `entities_id`, `type`, `itilcategories_id` e `_actors` (requester e assign). Confira também o final da descrição.

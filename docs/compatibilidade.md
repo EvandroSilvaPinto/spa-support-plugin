@@ -1,6 +1,6 @@
 # Compatibilidade da candidata
 
-As 19 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote não inicia um segundo navegador. As permissões e os recursos de navegador são fornecidos pelo host; a presença no manifesto não comprova execução no cliente.
+As 20 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote não inicia um segundo navegador. As permissões e os recursos de navegador são fornecidos pelo host; a presença no manifesto não comprova execução no cliente.
 
 | Skills | Verificação realizada | Falta verificar |
 |---|---|---|
@@ -8,6 +8,7 @@ As 19 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote
 | RH (3) | Busca por nome e confirmação do ID da pessoa no RH. O vínculo People → usuário foi confirmado em um caso pela consulta autorizada | Validar a busca inversa pelo ID de usuário na interface, sem confundi-lo com o ID da pessoa |
 | Fluxos | Edição de descrição de passo em homologação, releitura e restauração | Validar as demais configurações (atores, fases, atributos, regras e automações) |
 | Mesa | Mesa própria aberta em homologação; ida e volta verificadas pelo seletor nativo em produção, com a mesma conta e sem abrir processos | Disponibilidade do seletor depende do perfil |
+| Entrar como | Página `/do_you_know_the_way`, seletor The way e botão Gimme the way observados em produção em uso anterior; roteiro conferido no pacote | Executar o roteiro da 0.13.0 ao vivo e verificar o retorno à conta original; o acesso à página depende do perfil |
 | Mover processos | Ida e volta verificadas por ID, tanto individual como em lote, em homologação | Cenários adicionais de mudança de responsável e marcadores |
 | Lote | Prévia e bloqueio de reenvio incerto com dados fictícios; ação em massa de ida e volta em homologação | Reconciliação ao vivo de resultado parcial e demais operações do lote |
 | Responsável original | Em registro de teste com autorização específica, o formulário Ações executou a mudança e a restauração; consulta final confirmou o original vazio e o responsável atual preservado | Para lotes, ainda é preciso verificar o resultado de cada ID |

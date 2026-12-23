@@ -1,18 +1,21 @@
 # SPA Support
 
-**Versão 0.12.1**: a `spa-chamado-glpi` agora também parte de uma conversa no WhatsApp Web, pergunta os dados que não puder consultar e registra a solução, com conferência antes de cada gravação. As 19 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
+**Versão 0.13.0**: entrar com um usuário e abrir a mesa de alguém agora são rotinas separadas. “Entre com o usuário João” usa a nova `spa-entrar-como`, pela página `/do_you_know_the_way`. “Abra a mesa (ou a caixa) de João” usa a `spa-mesa-de`, pelo seletor de mesa da conta conectada, sem trocar de usuário. A `spa-chamado-glpi` passou a definir o tipo do chamado: melhoria no sistema é Requisição; alteração no fluxo, erro ou bug é Incidente.
+
+As 20 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
 
 ## Catálogo de skills
 
 - [`spa-banco-dados`](plugins/spa-support/skills/spa-banco-dados/SKILL.md) — Pesquisa na réplica pelo Metabase e preserva SQL, versões e diferenças.
 - [`spa-chamado-glpi`](plugins/spa-support/skills/spa-chamado-glpi/SKILL.md) — Consulta, prepara e, com confirmação, registra ou atualiza chamados no GLPI, inclusive a partir do WhatsApp Web, e adiciona a solução.
 - [`spa-dashboard`](plugins/spa-support/skills/spa-dashboard/SKILL.md) — Cria e revisa dashboards do SPA com perguntas SQL versionadas e validadas.
+- [`spa-entrar-como`](plugins/spa-support/skills/spa-entrar-como/SKILL.md) — Entra no SPA com outro usuário pela página The way, após conferência.
 - [`spa-fluxo-por-id`](plugins/spa-support/skills/spa-fluxo-por-id/SKILL.md) — Localiza um fluxo por ID ou código FLU.
 - [`spa-fluxo-por-nome`](plugins/spa-support/skills/spa-fluxo-por-nome/SKILL.md) — Localiza um fluxo por nome completo ou parcial.
 - [`spa-fluxos`](plugins/spa-support/skills/spa-fluxos/SKILL.md) — Analisa e ajusta passos, atores, regras, atributos e dependências de um fluxo.
 - [`spa-levantamento-evidencia`](plugins/spa-support/skills/spa-levantamento-evidencia/SKILL.md) — Prepara evidências e o documento de manutenção. Não registra nem atualiza tickets no GLPI.
 - [`spa-lote`](plugins/spa-support/skills/spa-lote/SKILL.md) — Prepara e confere tarefas repetidas; usa a ação em massa do SPA quando disponível.
-- [`spa-mesa-de`](plugins/spa-support/skills/spa-mesa-de/SKILL.md) — Identifica a mesa e acessa outra mesa quando autorizado.
+- [`spa-mesa-de`](plugins/spa-support/skills/spa-mesa-de/SKILL.md) — Abre a mesa ou caixa de outra pessoa pelo seletor da conta conectada, sem trocar de usuário.
 - [`spa-mover-processos`](plugins/spa-support/skills/spa-mover-processos/SKILL.md) — Move processos para outro passo e/ou responsável, após conferência.
 - [`spa-passo-por-id`](plugins/spa-support/skills/spa-passo-por-id/SKILL.md) — Localiza um passo por ID ou código STP.
 - [`spa-passo-por-nome`](plugins/spa-support/skills/spa-passo-por-nome/SKILL.md) — Localiza passos por nome completo ou parcial, com filtro opcional por fluxo.
@@ -31,6 +34,17 @@ Para achar fluxos e passos na réplica da PGE-MT, use um MCP configurado separad
 Em pesquisas de banco da PGE-MT, use a fonte PGEMT REPLICA pelo Metabase. Reuse uma coleção autorizada e separe uma subcoleção por estudo. Preserve a BASE v01, salve versões derivadas e anote o que mudou nos filtros, JOINs e resultados. Não grave na réplica.
 
 No Codex: `$spa-support:spa-fluxos`. No Claude Code: `/spa-support:spa-fluxos`. O host precisa disponibilizar sua própria ferramenta de navegador/computador e o usuário precisa estar conectado ao SPA. Veja [conexão do host](plugins/spa-support/skills/spa-fluxos/references/conexao-clients.md). Nenhum cliente é configurado automaticamente.
+
+### Entrar com um usuário ou abrir uma mesa
+
+| Pedido | Skill | Caminho no SPA | Conta conectada |
+|---|---|---|---|
+| “Entre com o usuário João” | `spa-entrar-como` | `/do_you_know_the_way` → **The way** → **Gimme the way** | Passa a agir como João |
+| “Abra a mesa de João” ou “acesse a caixa de João” | `spa-mesa-de` | `/workspace` → seletor **Minha mesa** | Continua a mesma |
+
+As duas perguntam em caso de homônimos e esperam confirmação antes da troca. Se a mesa não estiver no seletor, a `spa-mesa-de` avisa e não troca de usuário por conta própria. O acesso a cada recurso depende das permissões da conta. O roteiro da `spa-entrar-como` ainda não foi executado ao vivo nesta versão.
+
+### Conferência
 
 Consultas são diretas. Para alterações, mostre ambiente, IDs, valores atuais → propostos e opções; espere confirmação explícita antes da ação. Confira o resultado antes de repetir. Lotes usam ação em massa nativa quando disponível ou execução assistida no host, não execução autônoma por um programa paralelo.
 
