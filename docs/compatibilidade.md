@@ -4,7 +4,7 @@ As 21 skills estão nos manifestos do Codex, Claude Code e Antigravity. As opera
 
 | Skills | Verificação realizada | Falta verificar |
 |---|---|---|
-| Buscas de fluxo e passo (4) | Consultas parametrizadas em PostgreSQL embutido, contrato MCP por stdio com dados fictícios, busca por nome de fluxo, identificação de passo pelo nome no fluxo e abertura por ID em homologação | Busca global de passo fora do fluxo e conexão MCP direta com fonte autorizada, se disponibilizada |
+| Buscas de fluxo e passo (4) | Consultas parametrizadas em PostgreSQL embutido, contrato MCP por stdio com dados fictícios, busca por nome de fluxo, abertura por ID e busca global de passo pela API da PGE-MT | Conexão MCP direta com fonte autorizada, se disponibilizada |
 | RH (3) | Busca por nome e confirmação do ID da pessoa no RH. O vínculo People → usuário foi confirmado em um caso pela consulta autorizada | Validar a busca inversa pelo ID de usuário na interface, sem confundi-lo com o ID da pessoa |
 | Fluxos | Edição de descrição de passo em homologação, releitura e restauração | Validar as demais configurações (atores, fases, atributos, regras e automações) |
 | Mesa | Mesa própria aberta em homologação; ida e volta verificadas pelo seletor nativo em produção, com a mesma conta e sem abrir processos | Disponibilidade do seletor depende do perfil |

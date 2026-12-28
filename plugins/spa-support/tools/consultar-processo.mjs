@@ -39,7 +39,7 @@ async function lerToken(env) {
   return token;
 }
 
-export async function chamarApiSpa(caminho, filtros, env = process.env) {
+export async function chamarApiSpa(caminho, filtros, env = process.env, prazo = 20_000) {
   const porta = Number(env.SPA_PORTA ?? 8787);
   if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
     throw new ErroConsulta('porta_invalida');
@@ -54,7 +54,7 @@ export async function chamarApiSpa(caminho, filtros, env = process.env) {
     resposta = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
       redirect: 'error',
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(prazo),
     });
   } catch {
     throw new ErroConsulta('api_local_indisponivel');
@@ -62,7 +62,7 @@ export async function chamarApiSpa(caminho, filtros, env = process.env) {
   if (resposta.status !== 200) {
     if (resposta.status === 422) {
       const corpo = await resposta.json().catch(() => null);
-      if (['fluxo_necessario', 'usuario_nao_confirmado'].includes(corpo?.erro)) {
+      if (['fluxo_necessario', 'usuario_nao_confirmado', 'catalogo_acima_do_limite'].includes(corpo?.erro)) {
         throw new ErroConsulta(corpo.erro, 422);
       }
       throw new ErroConsulta('consulta_inconclusiva', 422);

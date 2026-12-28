@@ -3,6 +3,8 @@ name: spa-passo-por-nome
 description: Use para localizar passo do SPA por nome completo ou parcial.
 ---
 
-Na PGE-MT de produção, use o fluxo confirmado em `node "<raiz>/tools/consultar-cadastro.mjs" passo --nome "<NOME>" --fluxo-id "<ID>"`. A raiz fica dois níveis acima da pasta da skill. Responda a partir do JSON com nome, ID, código, fluxo, fonte e link. Liste homônimos e refine se houver `mais: true`.
+Na PGE-MT de produção, execute `node "<raiz>/tools/consultar-cadastro.mjs" passo --nome "<NOME>"`. Acrescente `--fluxo-id` só para restringir a busca a um fluxo confirmado. A raiz fica dois níveis acima da pasta da skill. Aguarde o comando se a primeira busca precisar montar o índice.
 
-Sem fluxo confirmado ou se a API estiver indisponível na produção, use `spa_consultar` (`tipo: passo`, `por: nome`, com `fluxo_id` quando confirmado) na réplica autorizada. Em homologação ou sem fonte adequada, use a sessão autenticada do ambiente solicitado. Descarte dados fictícios. Veja [Consulta pela API](../../references/api-cadastros.md) em caso de falha.
+Responda pelo JSON com nome, ID, código, fluxo, fonte e link. Liste homônimos, refine se houver `mais: true` e informe cobertura incompleta se houver `parcial: true`.
+
+Se a API estiver indisponível na produção, use `spa_consultar` (`tipo: passo`, `por: nome`) na réplica autorizada. Em homologação, use a sessão autenticada do ambiente solicitado. Descarte dados fictícios. Veja [Consulta pela API](../../references/api-cadastros.md) em caso de falha.

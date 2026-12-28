@@ -39,12 +39,17 @@ async function consultarCadastro([tipo, ...pares]) {
     }
     filtros[campo] = pares[i + 1];
   }
-  const resultado = await chamarApiSpa(`/v1/${recurso.rota}`, filtros);
+  const prazo = tipo === 'passo' && filtros.nome && !filtros.fluxo_id ? 110_000 : undefined;
+  const resultado = await chamarApiSpa(`/v1/${recurso.rota}`, filtros, process.env, prazo);
   if (resultado?.fonte !== 'spa' || !Array.isArray(resultado.itens) || resultado.itens.length > 6) {
     throw new ErroConsulta('resposta_invalida');
   }
   const itens = resultado.itens.map(item => projetar(tipo, item, recurso));
-  return { fonte: 'spa', itens, ...(resultado.mais === true && { mais: true }) };
+  return {
+    fonte: 'spa', itens,
+    ...(resultado.mais === true && { mais: true }),
+    ...(resultado.parcial === true && { parcial: true }),
+  };
 }
 
 if (import.meta.main) await responderCli(() => consultarCadastro(process.argv.slice(2)));

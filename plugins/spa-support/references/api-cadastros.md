@@ -5,9 +5,9 @@ O cliente `tools/consultar-cadastro.mjs` usa a API autenticada da PGE-MT e a mes
 | Recurso | Filtros |
 | --- | --- |
 | `fluxo` | `--id`, `--codigo` para FLU ou `--nome` |
-| `passo` | `--id`, `--codigo` para STP ou `--nome` com `--fluxo-id` |
-| `pessoa` | `--people`, `--nome` ou `--usuario-id`, com `--nome` ou `--people` como pista opcional |
+| `passo` | `--id`, `--codigo` para STP ou `--nome`, com `--fluxo-id` opcional |
+| `pessoa` | `--people`, `--nome` ou `--usuario-id` |
 
-O JSON contém até seis fichas. Se houver `mais: true`, refine a consulta. Preserve os homônimos e trate um resultado vazio como ausência dentro do escopo consultado. `fluxo_necessario` pede o ID do fluxo em buscas por nome de passo. `usuario_nao_confirmado` indica que a pesquisa do RH não permitiu confirmar o vínculo com aquele ID. Se já tiver o nome ou People, informe-o junto ao ID do usuário. Peça uma pista ou use a interface autenticada quando não houver correspondência confirmada.
+O JSON contém até seis fichas. Se houver `mais: true`, refine a consulta. Preserve os homônimos. `parcial: true` indica que parte do catálogo de passos ficou indisponível ou que uma ficha mudou durante a validação. A primeira busca global pode aguardar a montagem do índice temporário. Para pessoas, a API resolve o nome no seletor de usuários acessível à sessão e verifica o vínculo pelo ID no RH. `usuario_nao_confirmado` indica que a sessão não permitiu confirmar o vínculo.
 
 Em homologação, outra instalação, ou quando a demanda exigir conta ou mesa específica, siga [contexto e conferência](operacao.md). Se a API não estiver disponível, os fluxos e passos da produção podem ser consultados por `spa_consultar` na réplica autorizada. Para pessoas, use o RH da sessão autenticada e confira People e ID de usuário separadamente.
