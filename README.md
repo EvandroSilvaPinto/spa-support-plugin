@@ -1,8 +1,8 @@
 # SPA Support
 
-**Versão 0.13.0**: entrar com um usuário e abrir a mesa de alguém agora são rotinas separadas. “Entre com o usuário João” usa a nova `spa-entrar-como`, pela página `/do_you_know_the_way`. “Abra a mesa (ou a caixa) de João” usa a `spa-mesa-de`, pelo seletor de mesa da conta conectada, sem trocar de usuário. A `spa-chamado-glpi` passou a definir o tipo do chamado: melhoria no sistema é Requisição; alteração no fluxo, erro ou bug é Incidente.
+**Versão 0.14.0** adiciona consultas de processos por ID interno ou número judicial pela [API local da PGE-MT](plugins/spa-support/references/api-processos.md). As skills de lote, movimentação e evidências usam essa consulta para identificar a ficha quando necessário.
 
-As 20 skills agora não carregam código de automação de navegador do plugin, perfil gerenciado, cofre, atalho ou hook de instalação. Usam a sessão já autorizada pelo host. O [MCP de réplica](examples/replica-mcp/README.md) é opcional, somente leitura e não é instalado pelo marketplace.
+As 21 skills usam a sessão autorizada do host para operações pela interface. A API de processos e o [MCP de réplica](examples/replica-mcp/README.md) são integrações de leitura executadas separadamente.
 
 ## Catálogo de skills
 
@@ -22,6 +22,7 @@ As 20 skills agora não carregam código de automação de navegador do plugin, 
 - [`spa-pessoa-por-id`](plugins/spa-support/skills/spa-pessoa-por-id/SKILL.md) — Localiza a pessoa do RH pelo ID do usuário.
 - [`spa-pessoa-por-nome`](plugins/spa-support/skills/spa-pessoa-por-nome/SKILL.md) — Localiza a pessoa do RH por nome completo ou parcial.
 - [`spa-pessoa-por-people`](plugins/spa-support/skills/spa-pessoa-por-people/SKILL.md) — Localiza a pessoa do RH pelo ID da pessoa (People).
+- [`spa-processo`](plugins/spa-support/skills/spa-processo/SKILL.md) — Localiza uma procedure por ID interno ou número judicial pela API local da PGE-MT.
 - [`spa-redundancia-atributo`](plugins/spa-support/skills/spa-redundancia-atributo/SKILL.md) — Compara origens de atributos e propõe substituições equivalentes.
 - [`spa-relatorio`](plugins/spa-support/skills/spa-relatorio/SKILL.md) — Gera relatório HTML interativo ou pacote de BI para Apps Script.
 - [`spa-responsavel-original`](plugins/spa-support/skills/spa-responsavel-original/SKILL.md) — Confere e atualiza o responsável original com a rotina autorizada.
@@ -34,6 +35,8 @@ Para achar fluxos e passos na réplica da PGE-MT, use um MCP configurado separad
 Em pesquisas de banco da PGE-MT, use a fonte PGEMT REPLICA pelo Metabase. Reuse uma coleção autorizada e separe uma subcoleção por estudo. Preserve a BASE v01, salve versões derivadas e anote o que mudou nos filtros, JOINs e resultados. Não grave na réplica.
 
 No Codex: `$spa-support:spa-fluxos`. No Claude Code: `/spa-support:spa-fluxos`. O host precisa disponibilizar sua própria ferramenta de navegador/computador e o usuário precisa estar conectado ao SPA. Veja [conexão do host](plugins/spa-support/skills/spa-fluxos/references/conexao-clients.md). Nenhum cliente é configurado automaticamente.
+
+No GitHub Copilot CLI, o catálogo deste repositório pode ser registrado como marketplace local. A skill `spa-processo` usa o mesmo cliente da API e a configuração local descrita acima.
 
 ### Entrar com um usuário ou abrir uma mesa
 

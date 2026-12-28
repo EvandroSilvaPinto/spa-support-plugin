@@ -1,7 +1,7 @@
 {
   "name": "spa-support",
-  "version": "0.13.0",
-  "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional.",
+  "version": "0.14.0",
+  "description": "Consultas pela API local da PGE-MT e operações no SPA pela sessão autorizada do host.",
   "author": {
     "name": "EvandroSilvaPinto",
     "url": "https://github.com/EvandroSilvaPinto"

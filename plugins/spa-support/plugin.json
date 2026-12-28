@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spa-support",
-  "version": "0.13.0",
-  "description": "Consultas e fluxos do SPA via sessão autorizada do host; MCP de leitura opcional.",
+  "version": "0.14.0",
+  "description": "Consultas pela API local da PGE-MT e operações no SPA pela sessão autorizada do host.",
   "author": {
     "name": "EvandroSilvaPinto",
     "url": "https://github.com/EvandroSilvaPinto"
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "SPA Support",
         "shortDescription": "Configurar fluxos pela interface do SPA",
-        "longDescription": "Consultas, alterações conferidas, evidências e relatórios do SPA. Usa a sessão autorizada do navegador do host e pode consumir um MCP de leitura configurado separadamente.",
+        "longDescription": "Consultas de processos pela API local da PGE-MT, alterações conferidas, evidências e relatórios do SPA. Usa a sessão autorizada do host e integra um MCP de leitura opcional.",
         "developerName": "EvandroSilvaPinto",
         "category": "Productivity",
         "capabilities": [

@@ -1,6 +1,6 @@
 # Compatibilidade da candidata
 
-As 20 skills estão nos manifestos do Codex, Claude Code e Antigravity. O pacote não inicia um segundo navegador. As permissões e os recursos de navegador são fornecidos pelo host; a presença no manifesto não comprova execução no cliente.
+As 21 skills estão nos manifestos do Codex, Claude Code e Antigravity. As operações pela interface usam as permissões e o navegador fornecidos pelo host. As consultas de processos podem usar a [API local da PGE-MT](../plugins/spa-support/references/api-processos.md), que mantém sua própria sessão autenticada.
 
 | Skills | Verificação realizada | Falta verificar |
 |---|---|---|

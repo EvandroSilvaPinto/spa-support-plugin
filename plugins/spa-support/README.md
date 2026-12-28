@@ -1,6 +1,6 @@
-# SPA Support · 0.13.0 sem robô
+# SPA Support · 0.14.0
 
-Consultas e operações usam a sessão autorizada do navegador fornecido pelo host. Para configurar esse acesso, leia [Conectar pelo host](skills/spa-fluxos/references/conexao-clients.md). Antes de alterar, siga [contexto e conferência](references/operacao.md).
+Use [spa-processo](skills/spa-processo/SKILL.md) para consultar uma procedure ou um número judicial pela [API local da PGE-MT](references/api-processos.md). As operações pela interface usam a sessão autorizada fornecida pelo host. Para configurar esse acesso, leia [Conectar pelo host](skills/spa-fluxos/references/conexao-clients.md). Antes de alterar, siga [contexto e conferência](references/operacao.md).
 
 Utilitários [offline](references/artefatos.md) preparam lotes, relatórios HTML e pacotes Apps Script sem interagir com o SPA. O plugin não instala serviços, credenciais, navegador, hooks ou MCP. Se o cliente fornecer `spa_consultar` por um MCP configurado separadamente, as skills de passo e fluxo podem usar o escopo autorizado da réplica.
 
