@@ -1,5 +1,7 @@
 # SPA Support
 
+**Versão 0.15.0** integra sete skills de fluxo, passo e pessoa à [API local da PGE-MT](plugins/spa-support/references/api-cadastros.md). Elas usam somente os campos necessários do JSON para a consulta. Para buscar um passo por nome na API, informe o fluxo. Para confirmar um ID de usuário no RH, o nome ou People pode ajudar a identificar a ficha.
+
 **Versão 0.14.1** reduz o contexto das consultas simples. A skill `spa-processo` executa o cliente diretamente e usa o JSON resumido para responder. A skill `spa-lote` reaproveita consultas repetidas na mesma demanda.
 
 **Versão 0.14.0** adiciona consultas de processos por ID interno ou número judicial pela [API local da PGE-MT](plugins/spa-support/references/api-processos.md). As skills de lote, movimentação e evidências usam essa consulta para identificar a ficha quando necessário.

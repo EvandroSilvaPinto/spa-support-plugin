@@ -3,8 +3,6 @@ name: spa-fluxo-por-id
 description: Use para localizar fluxo do SPA por ID numérico ou código FLU.
 ---
 
-Na PGE-MT de produção, use `spa_consultar` (`tipo: fluxo`) na réplica autorizada: `por: id` para ID ou `por: codigo` para FLU. Não use dados fictícios. Se `mais`, refine; falta de resultado vale só para o escopo consultado.
+Na PGE-MT de produção, execute `node "<raiz>/tools/consultar-cadastro.mjs" fluxo --id "<ID>"` ou troque `--id` por `--codigo` para FLU. A raiz fica dois níveis acima da pasta da skill. Responda a partir do JSON com nome, ID, código, fonte e link.
 
-Em homologação ou sem fonte adequada, use a sessão autenticada do SPA no ambiente solicitado. Confira usuário e mesa se visíveis. Não misture ambientes.
-
-Retorne nome, ID, código, fonte e link `/flows/{id}` da ficha confirmada. Só leitura.
+Quando a API estiver indisponível na produção, use `spa_consultar` (`tipo: fluxo`, `por: id` ou `codigo`) na réplica autorizada. Em homologação ou sem fonte adequada, use a sessão autenticada do ambiente solicitado. Descarte dados fictícios. Veja [Consulta pela API](../../references/api-cadastros.md) em caso de falha.

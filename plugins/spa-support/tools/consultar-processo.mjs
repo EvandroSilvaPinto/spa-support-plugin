@@ -39,18 +39,16 @@ async function lerToken(env) {
   return token;
 }
 
-export async function consultarProcesso(campo, valor, env = process.env) {
-  if (!Object.hasOwn(formatos, campo) || typeof valor !== 'string' || !formatos[campo].test(valor)) {
-    throw new ErroConsulta('consulta_invalida');
-  }
+export async function chamarApiSpa(caminho, filtros, env = process.env) {
   const porta = Number(env.SPA_PORTA ?? 8787);
   if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
     throw new ErroConsulta('porta_invalida');
   }
 
   const token = await lerToken(env);
-  const url = new URL(`http://127.0.0.1:${porta}/v1/processos`);
-  url.searchParams.set(campo, valor);
+  const url = new URL(`http://127.0.0.1:${porta}`);
+  url.pathname = caminho;
+  url.search = new URLSearchParams(filtros);
   let resposta;
   try {
     resposta = await fetch(url, {
@@ -62,16 +60,29 @@ export async function consultarProcesso(campo, valor, env = process.env) {
     throw new ErroConsulta('api_local_indisponivel');
   }
   if (resposta.status !== 200) {
+    if (resposta.status === 422) {
+      const corpo = await resposta.json().catch(() => null);
+      if (['fluxo_necessario', 'usuario_nao_confirmado'].includes(corpo?.erro)) {
+        throw new ErroConsulta(corpo.erro, 422);
+      }
+      throw new ErroConsulta('consulta_inconclusiva', 422);
+    }
     await resposta.body?.cancel();
     throw new ErroConsulta(falhasHttp[resposta.status] ?? 'falha_na_api_local', resposta.status);
   }
 
-  let resultado;
   try {
-    resultado = await resposta.json();
+    return await resposta.json();
   } catch {
     throw new ErroConsulta('resposta_invalida');
   }
+}
+
+export async function consultarProcesso(campo, valor, env = process.env) {
+  if (!Object.hasOwn(formatos, campo) || typeof valor !== 'string' || !formatos[campo].test(valor)) {
+    throw new ErroConsulta('consulta_invalida');
+  }
+  const resultado = await chamarApiSpa('/v1/processos', { [campo]: valor }, env);
   const processo = resultado?.processo;
   if (resultado?.fonte !== 'spa'
     || typeof processo?.id !== 'string'
@@ -87,14 +98,22 @@ export async function consultarProcesso(campo, valor, env = process.env) {
   return { fonte: 'spa', processo: { id, numero, url: processo.url } };
 }
 
-if (import.meta.main) {
-  const [opcao, valor, ...resto] = process.argv.slice(2);
+export async function responderCli(consultar) {
   try {
-    if (resto.length || !['--id', '--numero'].includes(opcao)) throw new ErroConsulta('consulta_invalida');
-    console.log(JSON.stringify(await consultarProcesso(opcao.slice(2), valor)));
+    console.log(JSON.stringify(await consultar()));
   } catch (erro) {
     const esperado = erro instanceof ErroConsulta;
     console.error(JSON.stringify({ erro: esperado ? erro.message : 'falha_na_consulta', status: esperado ? erro.status : undefined }));
     process.exitCode = 1;
   }
 }
+
+if (import.meta.main) {
+  await responderCli(() => {
+    const [opcao, valor, ...resto] = process.argv.slice(2);
+    if (resto.length || !['--id', '--numero'].includes(opcao)) throw new ErroConsulta('consulta_invalida');
+    return consultarProcesso(opcao.slice(2), valor);
+  });
+}
+
+export { ErroConsulta };
