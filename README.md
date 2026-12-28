@@ -1,5 +1,7 @@
 # SPA Support
 
+**Versão 0.14.1** reduz o contexto das consultas simples. A skill `spa-processo` executa o cliente diretamente e usa o JSON resumido para responder. A skill `spa-lote` reaproveita consultas repetidas na mesma demanda.
+
 **Versão 0.14.0** adiciona consultas de processos por ID interno ou número judicial pela [API local da PGE-MT](plugins/spa-support/references/api-processos.md). As skills de lote, movimentação e evidências usam essa consulta para identificar a ficha quando necessário.
 
 As 21 skills usam a sessão autorizada do host para operações pela interface. A API de processos e o [MCP de réplica](examples/replica-mcp/README.md) são integrações de leitura executadas separadamente.
