@@ -39,7 +39,7 @@ async function lerToken(env) {
   return token;
 }
 
-export async function chamarApiSpa(caminho, filtros, env = process.env, prazo = 20_000) {
+export async function chamarApiSpa(caminho, filtros, env = process.env, prazo = 20_000, corpo) {
   const porta = Number(env.SPA_PORTA ?? 8787);
   if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
     throw new ErroConsulta('porta_invalida');
@@ -52,7 +52,8 @@ export async function chamarApiSpa(caminho, filtros, env = process.env, prazo = 
   let resposta;
   try {
     resposta = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}`, ...(corpo && { 'Content-Type': 'application/json' }) },
+      ...(corpo && { method: 'POST', body: JSON.stringify(corpo) }),
       redirect: 'error',
       signal: AbortSignal.timeout(prazo),
     });
@@ -60,6 +61,11 @@ export async function chamarApiSpa(caminho, filtros, env = process.env, prazo = 
     throw new ErroConsulta('api_local_indisponivel');
   }
   if (resposta.status !== 200) {
+    if (corpo) {
+      const retorno = await resposta.json().catch(() => null);
+      const codigo = retorno?.erro;
+      throw new ErroConsulta(typeof codigo === 'string' && /^[a-z_]{3,72}$/.test(codigo) ? codigo : 'falha_na_movimentacao', resposta.status);
+    }
     if (resposta.status === 422) {
       const corpo = await resposta.json().catch(() => null);
       if (['fluxo_necessario', 'usuario_nao_confirmado', 'catalogo_acima_do_limite'].includes(corpo?.erro)) {

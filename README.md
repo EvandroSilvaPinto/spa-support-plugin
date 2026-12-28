@@ -1,5 +1,7 @@
 # SPA Support
 
+**Versão 0.16.0** usa a API local para preparar e executar [movimentações conferidas](plugins/spa-support/references/api-movimentacao.md) no SPA da PGE-MT. A prévia e o resultado são JSON compacto. A execução exige confirmação explícita, revalida o lote e usa a sessão autorizada na tela nativa.
+
 **Versão 0.15.2** permite que o cliente aguarde a busca global quando a ficha precisa ser localizada pelo código STP. O ID interno e o código STP são lidos separadamente.
 
 **Versão 0.15.1** busca passos por nome em todos os fluxos visíveis à sessão e consulta pessoas pelo ID do usuário vinculado. As duas skills respondem a partir do JSON compacto. A primeira busca global de passo pode aguardar a preparação do catálogo em memória.
@@ -10,7 +12,7 @@
 
 **Versão 0.14.0** adiciona consultas de processos por ID interno ou número judicial pela [API local da PGE-MT](plugins/spa-support/references/api-processos.md). As skills de lote, movimentação e evidências usam essa consulta para identificar a ficha quando necessário.
 
-As 21 skills usam a sessão autorizada do host para operações pela interface. A API de processos e o [MCP de réplica](examples/replica-mcp/README.md) são integrações de leitura executadas separadamente.
+As 21 skills usam a sessão autorizada para operações pela interface. A API local e o [MCP de réplica](examples/replica-mcp/README.md) são integrações executadas separadamente.
 
 ## Catálogo de skills
 

@@ -3,9 +3,13 @@ name: spa-mover-processos
 description: Use para mudar o responsável ou o passo de procedures, individualmente ou em lote.
 ---
 
-Confira [contexto e conferência](../../references/operacao.md). Use os IDs internos das procedures, sem duplicatas. Na função autorizada **Mover processos**, verifique o estado de cada processo e o responsável e/ou passo de destino. Definitivo e Provisório são opcionais; não altere o que não foi pedido. Apresente uma única conferência com IDs, responsáveis e passos atuais → propostos e opções selecionadas ou em branco. Só depois de confirmação explícita acione o botão de movimentação e verifique cada ID. Confira o ID na própria seleção da linha quando a grade não o exibir. “Último Movimento” pode mostrar o rótulo de retorno, diferente do nome configurado; confira o passo pelo código antes de interpretar o rótulo. Em retorno parcial ou incerto, reconcilie antes de repetir. Não use a réplica para gravar.
+Na PGE-MT, use a API se a sessão dedicada corresponder ao ambiente e à conta da demanda. Monte o JSON temporário com `procedure_ids` em texto e `responsavel_id` e/ou `passo_id`. Inclua `definitivo` e `provisorio` apenas quando pedidos. Resolva identificadores com as skills de consulta.
 
-Na PGE-MT, use [spa-processo](../spa-processo/SKILL.md) se precisar identificar a procedure a partir de um número judicial. Confirme na interface o processo, o passo e o responsável atuais antes da conferência de movimentação.
+Execute `node "<raiz>/tools/movimentar-processos.mjs" --previa "<pedido.json>"`. A raiz fica dois níveis acima da pasta da skill. Apresente uma única conferência pelo JSON compacto com ambiente, conta, IDs, origem → destino e opções. Aguarde **confirmação explícita do usuário a essa conferência**. Um pedido para preparar a lista ou uma autorização genérica deixa a operação na etapa de prévia.
+
+Somente depois da confirmação execute `node "<raiz>/tools/movimentar-processos.mjs" --confirmado "<recibo da prévia>"`. Relate os IDs verificados e pendentes. Se a origem, o destino ou a sessão mudar, peça nova confirmação de uma nova prévia. Se o retorno for incerto, confira cada ID antes de repetir.
+
+Quando a API não puder conferir a tela ou o lote, use **Mover processos** pela interface autorizada e siga [contexto e conferência](../../references/operacao.md). Confira a seleção em todas as páginas e confirme o passo pelo código se “Último Movimento” mostrar um rótulo diferente. Consulte [a referência da API](../../references/api-movimentacao.md) em caso de falha.
 
 ## Planejar a redistribuição
 
