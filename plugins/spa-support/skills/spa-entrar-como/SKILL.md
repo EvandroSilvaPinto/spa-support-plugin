@@ -3,6 +3,8 @@ name: spa-entrar-como
 description: Use quando pedirem para entrar, logar ou acessar o SPA com ou como outro usuário (por exemplo, "entre com o usuário João", "entrar como Maria").
 ---
 
+Use [sessao usuario](../../references/api-operacao.md) para localizar opções pelo ID ou nome. Confira conta e alvo na aba em que a troca será feita. Use o seletor nativo para aplicar a troca só depois da confirmação.
+
 Entre com o usuário pedido pela página **Do you know the way?** (`/do_you_know_the_way`). Se o pedido for a mesa ou a caixa de alguém, use [spa-mesa-de](../spa-mesa-de/SKILL.md), que mantém o usuário conectado.
 
 1. Na aba autenticada do SPA, confira ambiente, conta e mesa conforme [contexto e conferência](../../references/operacao.md). Anote a conta original.

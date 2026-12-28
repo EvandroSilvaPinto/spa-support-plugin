@@ -1,6 +1,6 @@
 {
   "name": "spa-support",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Consultas pela API local da PGE-MT e operações no SPA pela sessão autorizada do host.",
   "author": {
     "name": "EvandroSilvaPinto",

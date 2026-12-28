@@ -1,5 +1,7 @@
 # SPA Support
 
+**Versão 0.17.0** integra mais sete skills à [API local do SPA](plugins/spa-support/references/api-operacao.md). As consultas cobrem inventário de fluxos, Origens, contexto de procedures e seletores de mesa e usuário. Relatórios por IDs podem gravar a coleta diretamente em JSON. As consultas são compactas, e qualquer alteração no SPA continua sujeita à confirmação explícita antes de atuar na interface. Metabase e GLPI continuam nas fontes atuais.
+
 **Versão 0.16.0** usa a API local para preparar e executar [movimentações conferidas](plugins/spa-support/references/api-movimentacao.md) no SPA da PGE-MT. A prévia e o resultado são JSON compacto. A execução exige confirmação explícita, revalida o lote e usa a sessão autorizada na tela nativa.
 
 **Versão 0.15.2** permite que o cliente aguarde a busca global quando a ficha precisa ser localizada pelo código STP. O ID interno e o código STP são lidos separadamente.

@@ -3,6 +3,8 @@ name: spa-mesa-de
 description: Use quando pedirem para abrir, acessar ou entrar na mesa ou na caixa de outra pessoa no SPA, voltar para a própria mesa ou verificar qual mesa está ativa.
 ---
 
+Use [sessao mesa](../../references/api-operacao.md) para ler as opções e encontrar a mesa por nome ou ID. Confira a mesa efetivamente aberta e a correspondência da conta na aba que será usada antes de solicitar a confirmação.
+
 Troque a mesa pelo **seletor de mesa/caixa do próprio usuário conectado**. A conta continua a mesma. "Entre na mesa de João" e "abra a caixa de João" são pedidos de mesa. Se o pedido for entrar com ou como o usuário, use [spa-entrar-como](../spa-entrar-como/SKILL.md).
 
 1. Na aba autenticada do SPA, confira ambiente, conta e mesa conforme [contexto e conferência](../../references/operacao.md).

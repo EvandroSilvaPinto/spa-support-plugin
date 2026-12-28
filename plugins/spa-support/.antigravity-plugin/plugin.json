@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "spa-support",
   "displayName": "SPA Support",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Consultas pela API local da PGE-MT e operações no SPA pela sessão autorizada do host."
 }
