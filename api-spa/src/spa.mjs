@@ -9,6 +9,7 @@ import { criarMovimentacoes } from './movimentacoes.mjs';
 import { criarAdaptadorMovimento, criarConsultaEstado } from './movimentacao-ui.mjs';
 import { criarConsultasOperacao } from './consultas-operacao.mjs';
 import { criarConsultaOrigens } from './origens-ui.mjs';
+import { criarFilaSpa } from './fila-spa.mjs';
 
 const rotaBusca = '/procedures/search';
 
@@ -39,8 +40,7 @@ export function lerResultado(html, numero) {
   return encontrados.values().next().value;
 }
 
-export function lerFicha(html, id) {
-  const documento = lerDocumento(html);
+export function lerFicha(html, id, documento = lerDocumento(html)) {
   const rotulos = Array.from(documento.querySelectorAll('.workspace-preview__field > small'))
     .filter(campo => campo.textContent.trim() === 'Número judicial');
   if (rotulos.length !== 1) throw new ErroSpa(502, 'resposta_spa_inesperada');
@@ -71,10 +71,17 @@ export async function abrirFonteSpa() {
     throw erro;
   }
 
+  const leituras = criarFilaSpa({ concorrencia: 2, limiteEspera: 32, esperaMs: 4_000 });
+  const abas = criarFilaSpa({ concorrencia: 1, limiteEspera: 8, esperaMs: 15_000 });
+  navegador.once('close', () => {
+    leituras.fechar();
+    abas.fechar();
+  });
+
   const carregar = (caminho, parametros) => {
     const url = new URL(caminho, origemSpa);
     if (parametros) url.search = new URLSearchParams(parametros);
-    return consultarHtml(navegador, url);
+    return leituras.executar(() => consultarHtml(navegador, url));
   };
   const cadastros = criarConsultasFluxoPasso(carregar);
   const pessoa = criarConsultaPessoa(carregar);
@@ -91,22 +98,27 @@ export async function abrirFonteSpa() {
       passo: passos.itens[0],
     };
   });
+  const lerEstado = criarConsultaEstado(navegador);
+  const lerOrigens = criarConsultaOrigens(navegador);
+  const movimentacoes = criarMovimentacoes(inspecionar);
   return {
     ...cadastros,
     pessoa,
-    operacao: criarConsultasOperacao(carregar, lerFicha, criarConsultaEstado(navegador), criarConsultaOrigens(navegador)),
-    movimentacoes: criarMovimentacoes(inspecionar),
+    operacao: criarConsultasOperacao(carregar, lerFicha,
+      ids => abas.executar(() => lerEstado(ids)),
+      (fluxo, variavel) => abas.executar(() => lerOrigens(fluxo, variavel))),
+    movimentacoes: {
+      previa: pedido => abas.executar(() => movimentacoes.previa(pedido)),
+      executar: pedido => abas.executar(() => movimentacoes.executar(pedido)),
+    },
     fechar: () => navegador.close(),
     aoFechar: callback => navegador.once('close', callback),
     async get(numero) {
-      const url = new URL(rotaBusca, origemSpa);
-      url.search = new URLSearchParams({ utf8: '✓', gq: numero, credits_edited_data: '[]' });
-      const html = await consultarHtml(navegador, url);
+      const html = await carregar(rotaBusca, { utf8: '✓', gq: numero, credits_edited_data: '[]' });
       if (html !== undefined) return lerResultado(html, numero);
     },
     async getPorId(id) {
-      const url = new URL(`/procedures/${id}`, origemSpa);
-      const html = await consultarHtml(navegador, url);
+      const html = await carregar(`/procedures/${id}`);
       if (html !== undefined) return lerFicha(html, id);
     },
   };

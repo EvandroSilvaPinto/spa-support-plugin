@@ -1,6 +1,6 @@
 # SPA Support
 
-A [API local do SPA 0.5.1](api-spa/README.md) está disponível neste repositório, com instruções de instalação, consulta e testes. A versão atualiza a leitura de HTML para resolver os alertas de dependências da API. Instale e execute o servidor separadamente do plugin.
+A [API local do SPA 0.5.2](api-spa/README.md) está disponível neste repositório, com instruções de instalação, consulta e testes. A versão limita o paralelismo das leituras e enfileira as operações que abrem uma aba extra do Chrome. Instale e execute o servidor separadamente do plugin.
 
 **Versão 0.17.0** integra mais sete skills à [API local do SPA](plugins/spa-support/references/api-operacao.md). As consultas cobrem inventário de fluxos, Origens, contexto de procedures e seletores de mesa e usuário. Relatórios por IDs podem gravar a coleta diretamente em JSON. As consultas são compactas, e qualquer alteração no SPA continua sujeita à confirmação explícita antes de atuar na interface. Metabase e GLPI continuam nas fontes atuais.
 

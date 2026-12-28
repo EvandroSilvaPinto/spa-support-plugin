@@ -1,6 +1,6 @@
 import { ErroSpa } from './spa-http.mjs';
 
-const concorrencia = 5;
+const concorrencia = 2;
 const duracaoIndice = 5 * 60_000;
 const prazoCarga = 85_000;
 const limite = 6;
@@ -43,11 +43,16 @@ export function criarIndicePassos({ listarFluxos, carregarPassos, consultarPasso
   }
 
   return async function buscar({ nome, codigo }) {
-    const fluxoVisivel = await listarFluxos();
+    if (!carga) {
+      carga = (async () => {
+        const fluxoVisivel = await listarFluxos();
+        if (fluxoVisivel.ids.length > 500) throw new ErroSpa(422, 'catalogo_acima_do_limite');
+        await atualizar(fluxoVisivel.ids);
+        return fluxoVisivel;
+      })().finally(() => { carga = undefined; });
+    }
+    const fluxoVisivel = await carga;
     const fluxos = fluxoVisivel.ids;
-    if (fluxos.length > 500) throw new ErroSpa(422, 'catalogo_acima_do_limite');
-    if (!carga) carga = atualizar(fluxos).finally(() => { carga = undefined; });
-    await carga;
 
     const busca = nome && normalizar(nome);
     const corresponde = passo => codigo ? passo.codigo === codigo : normalizar(passo.nome).includes(busca);

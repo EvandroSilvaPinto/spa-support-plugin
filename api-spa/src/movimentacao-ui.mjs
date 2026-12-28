@@ -224,9 +224,11 @@ export function criarAdaptadorMovimento(navegador, consultarDestinos, { origem =
           const revalidado = await lerGrade(pagina, ids, nativa);
           const seletores = await Promise.all(['responsavel', 'passo'].map(async tipo =>
             (await campoDestino(pagina, tipo)).inputValue()));
+          for (const { checkbox } of revalidado) {
+            if (!await checkbox.isChecked()) throw falhar('selecao_ou_destino_alterado');
+          }
           if (!isDeepStrictEqual(selecionados, destinos) || !isDeepStrictEqual(opcoesAtuais, opcoes)
               || !isDeepStrictEqual(revalidado.map(x => x.estado), origemLote)
-              || !(await Promise.all(revalidado.map(x => x.checkbox.isChecked()))).every(Boolean)
               || seletores[0] !== (destinos.responsavel?.id ?? '')
               || seletores[1] !== (destinos.passo?.id ?? '')
               || !isDeepStrictEqual(await conferirOpcoes(pagina, {}), opcoes)

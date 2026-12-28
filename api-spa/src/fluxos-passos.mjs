@@ -24,8 +24,7 @@ export function lerFluxo(documento, id) {
   return { id, codigo, nome, url: link(`/flows/${id}`) };
 }
 
-export function lerPasso(html, id) {
-  const documento = lerDocumento(html);
+export function lerPasso(html, id, documento = lerDocumento(html)) {
   const codigo = texto(documento.querySelectorAll('header.content__title small')).match(/\bSTP\d+\b/)?.[0];
   const nome = limpar(documento.querySelector('input[name="step[name]"]')?.getAttribute('value') ?? '');
   const fluxo_id = Array.from(documento.querySelectorAll('a[href^="/flows/"]'))
@@ -34,8 +33,7 @@ export function lerPasso(html, id) {
   return { id, codigo, nome, fluxo_id, url: link(`/steps/${id}/edit`) };
 }
 
-export function listarPassos(html, fluxoId) {
-  const documento = lerDocumento(html);
+export function listarPassos(html, fluxoId, documento = lerDocumento(html)) {
   const tabela = documento.querySelector('#data-table-steps');
   lerFluxo(documento, fluxoId);
   if (!tabela) throw erroFormato();

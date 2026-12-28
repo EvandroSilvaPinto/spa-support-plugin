@@ -52,7 +52,7 @@ export function lerInventario(html, { id, secao, pagina }) {
   let itens;
   let parcial = false;
   if (secao === 'passos') {
-    ({ itens, parcial } = listarPassos(html, id));
+    ({ itens, parcial } = listarPassos(html, id, documento));
     itens = itens.map(({ id, codigo, nome }) => ({ id, codigo, nome }));
   } else {
     const tipo = secao === 'atores' ? 'actor' : 'variable';
@@ -70,9 +70,9 @@ export function lerInventario(html, { id, secao, pagina }) {
 }
 
 export function lerAtributosPasso(html, { id, passo_id, pagina }) {
-  const passo = lerPasso(html, passo_id);
-  if (passo.fluxo_id !== id) throw new ErroSpa(422, 'passo_fora_do_fluxo');
   const documento = lerDocumento(html);
+  const passo = lerPasso(html, passo_id, documento);
+  if (passo.fluxo_id !== id) throw new ErroSpa(422, 'passo_fora_do_fluxo');
   const campos = ['nome', 'tipo', 'variavel', 'codigo'];
   const alternativas = Array.from(documento.querySelectorAll('#form-step-attributes table')).map(el => ({
     tabela: el, rotulos: Array.from(el.querySelectorAll('thead th'), th => chave(th.textContent)),
@@ -96,7 +96,7 @@ export function lerAtributosPasso(html, { id, passo_id, pagina }) {
 
 export function lerContexto(html, id, campos, lerFicha) {
   const documento = lerDocumento(html);
-  const ficha = lerFicha(html, id);
+  const ficha = lerFicha(html, id, documento);
   const elementos = Array.from(documento.querySelectorAll('.workspace-preview__field > small'));
   const registro = { id };
   for (const campo of campos) {
@@ -160,14 +160,14 @@ export function criarConsultasOperacao(carregar, lerFicha, lerEstado, lerOrigens
     async coleta({ ids, campos }) {
       const registros = [];
       const pendentes = [];
-      for (let indice = 0; indice < ids.length; indice += 4) {
-        const resultados = await Promise.all(ids.slice(indice, indice + 4).map(async id => {
+      for (let indice = 0; indice < ids.length; indice += 2) {
+        const resultados = await Promise.all(ids.slice(indice, indice + 2).map(async id => {
           try {
             const html = await carregar(`/procedures/${id}`);
             if (html !== undefined) return lerContexto(html, id, campos, lerFicha);
             return { id, motivo: 'nao_encontrado' };
           } catch (erro) {
-            if (erro.status === 503) throw erro;
+            if ([429, 503].includes(erro.status)) throw erro;
             if (erro.status === 403) return { id, motivo: 'sem_acesso' };
             return { id, motivo: 'ficha_nao_conferida' };
           }

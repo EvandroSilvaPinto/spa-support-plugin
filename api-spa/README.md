@@ -4,6 +4,10 @@ API REST local para consultar processos, fluxos, passos e pessoas do SPA da PGE-
 
 A versão 0.5.1 usa jsdom para ler o HTML do SPA, mantendo a execução de scripts das páginas desativada. Rode `npm audit` na pasta da API para consultar os alertas das dependências instaladas.
 
+Na versão 0.5.2, as leituras usam uma fila compartilhada com até duas consultas simultâneas ao SPA. Coletas por ID também leem dois registros por vez. Buscas globais simultâneas de passos compartilham o carregamento do catálogo e do índice. Origens, leitura da grade e movimentação usam outra fila que abre no máximo uma aba automatizada extra por vez. A aba de login continua disponível para o operador, e a execução de uma movimentação exige confirmação explícita.
+
+O servidor responde com HTTP `429` e `fila_spa_ocupada` se o limite de espera for atingido, ou `fila_spa_expirada` se a tarefa esperar mais de 4 segundos na fila de leitura ou 15 segundos na fila de abas. Uma tarefa que expira ainda na fila é descartada. Consulte a situação retornada antes de tentar qualquer movimentação novamente.
+
 ## Consultar o SPA da PGE-MT
 
 Com o Chrome instalado, execute os comandos abaixo na pasta do projeto. O token autentica quem chama a API local. O login do SPA é feito na janela do Chrome que abrir.
