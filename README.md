@@ -1,6 +1,14 @@
 # SPA Support
 
-A [API local do SPA 0.5.2](api-spa/README.md) está disponível neste repositório, com instruções de instalação, consulta e testes. A versão limita o paralelismo das leituras e enfileira as operações que abrem uma aba extra do Chrome. Instale e execute o servidor separadamente do plugin.
+O SPA Support 0.17.0 usa a [API local do SPA 0.5.2](api-spa/README.md) como primeira opção nas consultas compatíveis da PGE-MT. Processos, fluxos, passos e pessoas podem ser consultados pelo plugin assim que a API estiver em execução e o perfil dedicado do Chrome estiver autenticado.
+
+## Começar a usar a API
+
+Siga a [instalação e o primeiro acesso](api-spa/README.md#consultar-o-spa-da-pge-mt) para iniciar o servidor separado do plugin. O cliente usa `127.0.0.1:8787` e, no Windows, lê o token em `%LOCALAPPDATA%\ApiSpa\token.local` quando não há configuração explícita. Use `GET /health` para verificar o servidor e consulte uma ficha para conferir a sessão autenticada.
+
+A 0.5.2 permite até duas leituras simultâneas e uma aba automatizada extra por vez. Buscas globais simultâneas compartilham a carga do índice e os relatórios por ID podem gravar a coleta direto em arquivo. As movimentações continuam exigindo confirmação explícita. Consultas ao Metabase e ao GLPI usam suas próprias fontes.
+
+## Histórico de versões do plugin
 
 **Versão 0.17.0** integra mais sete skills à [API local do SPA](plugins/spa-support/references/api-operacao.md). As consultas cobrem inventário de fluxos, Origens, contexto de procedures e seletores de mesa e usuário. Relatórios por IDs podem gravar a coleta diretamente em JSON. As consultas são compactas, e qualquer alteração no SPA continua sujeita à confirmação explícita antes de atuar na interface. Metabase e GLPI continuam nas fontes atuais.
 
@@ -10,7 +18,7 @@ A [API local do SPA 0.5.2](api-spa/README.md) está disponível neste repositór
 
 **Versão 0.15.1** busca passos por nome em todos os fluxos visíveis à sessão e consulta pessoas pelo ID do usuário vinculado. As duas skills respondem a partir do JSON compacto. A primeira busca global de passo pode aguardar a preparação do catálogo em memória.
 
-**Versão 0.15.0** integra sete skills de fluxo, passo e pessoa à [API local da PGE-MT](plugins/spa-support/references/api-cadastros.md). Elas usam somente os campos necessários do JSON para a consulta. Para buscar um passo por nome na API, informe o fluxo. Para confirmar um ID de usuário no RH, o nome ou People pode ajudar a identificar a ficha.
+**Versão 0.15.0** integrou sete skills de fluxo, passo e pessoa à [API local da PGE-MT](plugins/spa-support/references/api-cadastros.md), com respostas em JSON limitadas aos campos necessários para cada consulta.
 
 **Versão 0.14.1** reduz o contexto das consultas simples. A skill `spa-processo` executa o cliente diretamente e usa o JSON resumido para responder. A skill `spa-lote` reaproveita consultas repetidas na mesma demanda.
 
@@ -50,7 +58,7 @@ Em pesquisas de banco da PGE-MT, use a fonte PGEMT REPLICA pelo Metabase. Reuse 
 
 No Codex: `$spa-support:spa-fluxos`. No Claude Code: `/spa-support:spa-fluxos`. O host precisa disponibilizar sua própria ferramenta de navegador/computador e o usuário precisa estar conectado ao SPA. Veja [conexão do host](plugins/spa-support/skills/spa-fluxos/references/conexao-clients.md). Nenhum cliente é configurado automaticamente.
 
-No GitHub Copilot CLI, o catálogo deste repositório pode ser registrado como marketplace local. A skill `spa-processo` usa o mesmo cliente da API e a configuração local descrita acima.
+No GitHub Copilot CLI, o catálogo deste repositório pode ser registrado como marketplace local. A skill `spa-processo` usa o mesmo [cliente e configuração da API](api-spa/README.md#usar-a-api-pelo-plugin).
 
 ### Entrar com um usuário ou abrir uma mesa
 
@@ -76,6 +84,8 @@ Para equilibrar a carga entre dois responsáveis, conte processos distintos por 
 
 ```sh
 npm test
+npm --prefix api-spa ci
+npm --prefix api-spa test
 cd examples/replica-mcp
 npm ci --ignore-scripts
 npm test

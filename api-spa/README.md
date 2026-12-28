@@ -1,37 +1,61 @@
 # API do SPA Coreplan
 
-API REST local para consultar processos, fluxos, passos e pessoas do SPA da PGE-MT. Use Node.js 24.15 ou posterior da linha 24, ou Node.js 26 em diante. O modo ao vivo usa a sessão de um perfil dedicado do Chrome.
+API REST local do SPA da PGE-MT, versão 0.5.2. Use Node.js 24.15 ou posterior da linha 24, ou Node.js 26 em diante. O modo ao vivo usa a sessão de um perfil dedicado do Chrome.
 
 A versão 0.5.1 usa jsdom para ler o HTML do SPA, mantendo a execução de scripts das páginas desativada. Rode `npm audit` na pasta da API para consultar os alertas das dependências instaladas.
 
-Na versão 0.5.2, as leituras usam uma fila compartilhada com até duas consultas simultâneas ao SPA. Coletas por ID também leem dois registros por vez. Buscas globais simultâneas de passos compartilham o carregamento do catálogo e do índice. Origens, leitura da grade e movimentação usam outra fila que abre no máximo uma aba automatizada extra por vez. A aba de login continua disponível para o operador, e a execução de uma movimentação exige confirmação explícita.
-
-O servidor responde com HTTP `429` e `fila_spa_ocupada` se o limite de espera for atingido, ou `fila_spa_expirada` se a tarefa esperar mais de 4 segundos na fila de leitura ou 15 segundos na fila de abas. Uma tarefa que expira ainda na fila é descartada. Consulte a situação retornada antes de tentar qualquer movimentação novamente.
-
 ## Consultar o SPA da PGE-MT
 
-Com o Chrome instalado, execute os comandos abaixo na pasta do projeto. O token autentica quem chama a API local. O login do SPA é feito na janela do Chrome que abrir.
+Com o Chrome instalado, execute os comandos abaixo no PowerShell 7, a partir da raiz deste repositório. O comando cria o token local na primeira execução e reaproveita o arquivo nos próximos inícios.
 
 ```powershell
+cd api-spa
 npm ci
-$env:SPA_API_TOKEN = Read-Host 'Defina um token aleatório com ao menos 32 caracteres' -MaskInput
+$spaTokenPath = Join-Path $env:LOCALAPPDATA 'ApiSpa/token.local'
+if (-not (Test-Path -LiteralPath $spaTokenPath)) {
+    New-Item -ItemType Directory -Path (Split-Path -Parent $spaTokenPath) -Force | Out-Null
+    $spaToken = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    Set-Content -LiteralPath $spaTokenPath -Value $spaToken -NoNewline
+}
+$env:SPA_API_TOKEN = (Get-Content -LiteralPath $spaTokenPath -Raw).Trim()
 node src/servidor.mjs --spa
 ```
 
-Depois de entrar no SPA, faça a consulta em outro terminal. Use o mesmo valor de token nos dois terminais.
+Entre no SPA pela janela do Chrome que abrir. Em outro terminal, verifique o servidor e faça uma consulta autenticada.
 
 ```powershell
-$token = Read-Host 'Valor de SPA_API_TOKEN' -MaskInput
+Invoke-RestMethod 'http://127.0.0.1:8787/health'
+$spaTokenPath = Join-Path $env:LOCALAPPDATA 'ApiSpa/token.local'
+$spaToken = (Get-Content -LiteralPath $spaTokenPath -Raw).Trim()
 $numero = Read-Host 'Número do processo'
 $url = 'http://127.0.0.1:8787/v1/processos?numero=' + [uri]::EscapeDataString($numero)
-Invoke-RestMethod $url -Headers @{ Authorization = "Bearer $token" } | ConvertTo-Json
+Invoke-RestMethod $url -Headers @{ Authorization = "Bearer $spaToken" } | ConvertTo-Json
 ```
 
 Para abrir uma procedure específica, use `GET /v1/processos?id=<ID>` com o mesmo cabeçalho e substitua `<ID>` pelo ID interno da ficha. Envie um único parâmetro, `numero` ou `id`. O retorno inclui o ID, o link da ficha e o número judicial quando disponível. Uma busca por número judicial retorna a ficha que o SPA apresenta para esse número.
 
-`401` indica que falta autenticação na API local, `403` indica que o SPA recusou a consulta, `409` indica múltiplas fichas encontradas com o mesmo número e `503` indica que é necessário entrar no SPA. O processo usa o perfil `%LOCALAPPDATA%\ApiSpa\Chrome`. Para escolher outro diretório dedicado, defina `SPA_PERFIL_CHROME`. Fechar a janela do Chrome encerra o servidor.
+`GET /health` informa se o servidor está respondendo e qual fonte está ativa. A consulta autenticada confirma o acesso efetivo. `401` indica token local ausente ou inválido, `403` indica consulta recusada pelo SPA, `409` indica múltiplas fichas encontradas com o mesmo número e `503` com `sessao_spa_necessaria` pede login no SPA.
+
+O perfil padrão do Chrome no Windows fica em `%LOCALAPPDATA%\ApiSpa\Chrome`. Para escolher outro diretório dedicado, defina `SPA_PERFIL_CHROME`. Fechar o Chrome dedicado encerra o servidor.
 
 A rota foi observada no navegador e confirmada com o analisador HAR do [Reverse API Engineer](https://github.com/kalil0321/reverse-api-engineer). A busca usa `GET /procedures/search` com os parâmetros `utf8`, `gq` e `credits_edited_data` e retorna HTML. O conector reaproveita o contexto autenticado do Chrome e responde com JSON.
+
+## Usar a API pelo plugin
+
+No Windows, o cliente do plugin encontra automaticamente o arquivo `%LOCALAPPDATA%\ApiSpa\token.local` criado acima. A leitura segue a ordem `SPA_API_TOKEN`, arquivo indicado em `SPA_API_TOKEN_FILE` e arquivo padrão. O servidor recebe o valor em `SPA_API_TOKEN`. Se você trocar de porta, ajuste `SPA_PORTA` nos ambientes do servidor e do cliente. O padrão é `8787` e o endereço é `127.0.0.1`. Guarde o token fora do repositório.
+
+Com a sessão aberta, invoque a skill correspondente, como `spa-processo` para consultar uma procedure ou `spa-passo-por-nome` para buscar um passo.
+
+## Filas e limites da versão 0.5.2
+
+| Operações | Simultâneas | Em espera | Prazo de espera |
+| --- | ---: | ---: | ---: |
+| Leituras de HTML do SPA | 2 | 32 | 4 segundos |
+| Origens, leitura da grade e movimentação no Chrome | 1 | 8 | 15 segundos |
+
+Coletas por ID leem dois registros por vez. Buscas globais de passos feitas ao mesmo tempo compartilham a carga do catálogo e do índice. A fila do Chrome limita as abas automatizadas extras. A aba de login permanece disponível para o operador.
+
+HTTP `429` com `fila_spa_ocupada` indica que a fila atingiu a capacidade. `fila_spa_expirada` indica que a tarefa foi descartada antes de começar. Aguarde a fila baixar para repetir uma consulta. Se uma movimentação retornar resultado incerto depois de iniciada, confira as fichas antes de qualquer nova tentativa.
 
 ## Executar a demonstração
 
