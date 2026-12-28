@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { lerDocumento, texto } from './html.mjs';
 import { chromium } from 'playwright-core';
 import { join } from 'node:path';
 import { numeroValido } from './catalogo.mjs';
@@ -15,22 +15,19 @@ const rotaBusca = '/procedures/search';
 export { ErroSpa } from './spa-http.mjs';
 
 export function lerResultado(html, numero) {
-  const $ = load(html);
-  const titulo = $('header.content__title h1').text().trim();
+  const documento = lerDocumento(html);
+  const titulo = texto(documento.querySelectorAll('header.content__title h1')).trim();
   if (!/^resultado da pesquisa$/i.test(titulo)) {
     throw new ErroSpa(502, 'resposta_spa_inesperada');
   }
 
   const encontrados = new Map();
-  for (const link of $('.listview__heading a[href^="/procedures/"]').toArray()) {
-    const elemento = $(link);
-    const caminho = elemento.attr('href');
+  for (const link of documento.querySelectorAll('.listview__heading a[href^="/procedures/"]')) {
+    const caminho = link.getAttribute('href');
     if (!/^\/procedures\/\d+$/.test(caminho)) continue;
-    const campos = elemento.closest('.listview__content').find('p').toArray();
-    const corresponde = campos.some(campo => {
-      const texto = $(campo).text();
-      return texto.split(/[^\p{L}\p{N}./_-]+/u).includes(numero);
-    });
+    const campos = link.closest('.listview__content')?.querySelectorAll('p') ?? [];
+    const corresponde = Array.from(campos).some(campo =>
+      campo.textContent.split(/[^\p{L}\p{N}./_-]+/u).includes(numero));
     if (corresponde) {
       encontrados.set(caminho, {
         id: caminho.slice('/procedures/'.length), numero, url: new URL(caminho, origemSpa).href,
@@ -43,12 +40,11 @@ export function lerResultado(html, numero) {
 }
 
 export function lerFicha(html, id) {
-  const $ = load(html);
-  const rotulo = $('.workspace-preview__field > small').filter(
-    (_, campo) => $(campo).text().trim() === 'Número judicial',
-  );
-  if (rotulo.length !== 1) throw new ErroSpa(502, 'resposta_spa_inesperada');
-  const numero = rotulo.siblings('span').text().trim();
+  const documento = lerDocumento(html);
+  const rotulos = Array.from(documento.querySelectorAll('.workspace-preview__field > small'))
+    .filter(campo => campo.textContent.trim() === 'Número judicial');
+  if (rotulos.length !== 1) throw new ErroSpa(502, 'resposta_spa_inesperada');
+  const numero = texto(rotulos[0].parentElement.querySelectorAll(':scope > span')).trim();
   const ficha = { id, url: new URL(`/procedures/${id}`, origemSpa).href };
   if (numeroValido(numero)) ficha.numero = numero;
   return ficha;

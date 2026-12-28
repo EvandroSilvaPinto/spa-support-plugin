@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { lerDocumento, texto } from './html.mjs';
 import { ErroSpa, origemSpa } from './spa-http.mjs';
 
 const limite = 6;
@@ -7,10 +7,10 @@ const normalizar = valor => limpar(valor).normalize('NFD').replace(/\p{M}/gu, ''
 const fichaPessoa = people => `/people/${people}/edit`;
 
 function lerPessoa(html, people) {
-  const $ = load(html);
-  const formulario = $(`form[action="/people/${people}"]`);
-  const nome = limpar(formulario.find('#person_name').attr('value') ?? '');
-  const usuario = formulario.find('#person_user_attributes_id').attr('value');
+  const documento = lerDocumento(html);
+  const formulario = documento.querySelector(`form[action="/people/${people}"]`);
+  const nome = limpar(formulario?.querySelector('#person_name')?.getAttribute('value') ?? '');
+  const usuario = formulario?.querySelector('#person_user_attributes_id')?.getAttribute('value');
   if (!nome) throw new ErroSpa(502, 'resposta_spa_inesperada');
   return {
     people, nome, url: new URL(fichaPessoa(people), origemSpa).href,
@@ -19,18 +19,17 @@ function lerPessoa(html, people) {
 }
 
 function candidatos(html, nome) {
-  const $ = load(html);
-  if (!$('form[action="/people"] #query_person').length) {
+  const documento = lerDocumento(html);
+  if (!documento.querySelector('form[action="/people"] #query_person')) {
     throw new ErroSpa(502, 'resposta_spa_inesperada');
   }
   const ids = new Set();
-  for (const item of $('.contacts__item').toArray()) {
-    const card = $(item);
-    const people = /^\/people\/([1-9]\d*)\/edit$/.exec(card.find('a.contacts__img').attr('href') ?? '')?.[1];
-    const titulo = normalizar(card.find('.contacts__info strong').text());
+  for (const card of documento.querySelectorAll('.contacts__item')) {
+    const people = /^\/people\/([1-9]\d*)\/edit$/.exec(card.querySelector('a.contacts__img')?.getAttribute('href') ?? '')?.[1];
+    const titulo = normalizar(texto(card.querySelectorAll('.contacts__info strong')));
     if (people && (!nome || titulo.includes(normalizar(nome)))) ids.add(people);
   }
-  const mais = ids.size > limite || !!$('a[rel="next"], .pagination .next:not(.disabled) a').length;
+  const mais = ids.size > limite || Boolean(documento.querySelector('a[rel="next"], .pagination .next:not(.disabled) a'));
   return { ids: [...ids].slice(0, limite), mais };
 }
 
@@ -45,8 +44,8 @@ export function criarConsultaPessoa(carregar) {
     try {
       const html = await carregar('/do_you_know_the_way');
       if (html !== undefined) {
-        const $ = load(html);
-        const nome = limpar($(`select#the_way_id option[value="${usuarioId}"]`).text());
+        const documento = lerDocumento(html);
+        const nome = limpar(texto(documento.querySelectorAll(`select#the_way_id option[value="${usuarioId}"]`)));
         if (nome) return nome;
       }
     } catch (erro) {

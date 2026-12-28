@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { celulasDaLinha, lerDocumento, texto } from './html.mjs';
 import { ErroSpa, origemSpa } from './spa-http.mjs';
 import { criarIndicePassos } from './indice-passos.mjs';
 
@@ -11,10 +11,12 @@ function erroFormato() {
   return new ErroSpa(502, 'resposta_spa_inesperada');
 }
 
-export function lerFluxo($, id) {
-  const rotulo = $('dl.dl-horizontal > dt').filter((_, dt) => limpar($(dt).text()) === 'Nome').first();
-  const nome = limpar(rotulo.next('dd').text());
-  const ficha = $(`a[href="/flows/${id}/edit"], a[href="/flows/${id}?version=full"]`).length > 0;
+export function lerFluxo(documento, id) {
+  const rotulo = Array.from(documento.querySelectorAll('dl.dl-horizontal > dt'))
+    .find(dt => limpar(dt.textContent) === 'Nome');
+  const valor = rotulo?.nextElementSibling;
+  const nome = valor?.matches('dd') ? limpar(valor.textContent) : '';
+  const ficha = documento.querySelector(`a[href="/flows/${id}/edit"], a[href="/flows/${id}?version=full"]`);
   if (!ficha || !nome) throw erroFormato();
   // A ficha clássica carrega o título depois de renderizar. O código FLU
   // usa o ID confirmado na ficha, com preenchimento de seis dígitos.
@@ -23,38 +25,39 @@ export function lerFluxo($, id) {
 }
 
 export function lerPasso(html, id) {
-  const $ = load(html);
-  const codigo = $('header.content__title small').text().match(/\bSTP\d+\b/)?.[0];
-  const nome = limpar($('input[name="step[name]"]').attr('value') ?? '');
-  const fluxo_id = $('a[href^="/flows/"]').toArray()
-    .map(a => /^\/flows\/([1-9]\d*)$/.exec($(a).attr('href'))?.[1]).find(Boolean);
+  const documento = lerDocumento(html);
+  const codigo = texto(documento.querySelectorAll('header.content__title small')).match(/\bSTP\d+\b/)?.[0];
+  const nome = limpar(documento.querySelector('input[name="step[name]"]')?.getAttribute('value') ?? '');
+  const fluxo_id = Array.from(documento.querySelectorAll('a[href^="/flows/"]'))
+    .map(a => /^\/flows\/([1-9]\d*)$/.exec(a.getAttribute('href'))?.[1]).find(Boolean);
   if (!codigo || !nome || !fluxo_id) throw erroFormato();
   return { id, codigo, nome, fluxo_id, url: link(`/steps/${id}/edit`) };
 }
 
 export function listarPassos(html, fluxoId) {
-  const $ = load(html);
-  const tabela = $('#data-table-steps');
-  lerFluxo($, fluxoId);
-  if (!tabela.length) throw erroFormato();
+  const documento = lerDocumento(html);
+  const tabela = documento.querySelector('#data-table-steps');
+  lerFluxo(documento, fluxoId);
+  if (!tabela) throw erroFormato();
   const encontrados = [];
   let parcial = false;
-  for (const linha of tabela.find('tbody tr').toArray()) {
-    const celulas = $(linha).children('td');
-    if (celulas.length < 2 && !$(linha).attr('id')?.startsWith('step-')) continue;
-    const nomeCelula = celulas.eq(1);
-    const idLinha = /^step-([1-9]\d*)-row$/.exec($(linha).attr('id') ?? '')?.[1];
-    const links = nomeCelula.find('a[href^="/steps/"]');
-    const idLink = /^\/steps\/([1-9]\d*)(?:\/edit)?$/.exec(links.first().attr('href') ?? '')?.[1];
+  for (const linha of tabela.querySelectorAll('tbody tr')) {
+    const celulas = celulasDaLinha(linha);
+    if (celulas.length < 2 && !linha.id.startsWith('step-')) continue;
+    const nomeCelula = celulas[1];
+    const idLinha = /^step-([1-9]\d*)-row$/.exec(linha.id)?.[1];
+    const links = Array.from(nomeCelula?.querySelectorAll('a[href^="/steps/"]') ?? []);
+    const idLink = /^\/steps\/([1-9]\d*)(?:\/edit)?$/.exec(links[0]?.getAttribute('href') ?? '')?.[1];
     const id = idLinha ?? idLink;
-    const codigo = limpar(celulas.eq(0).text());
-    const textoLink = links.filter((_, a) => [`/steps/${id}`, `/steps/${id}/edit`].includes($(a).attr('href'))).first().text();
-    const textoCelula = nomeCelula.clone();
-    textoCelula.find('a,button,input,select,textarea,svg,[hidden],[aria-hidden="true"]').remove();
-    const nomePasso = limpar(textoLink || textoCelula.text());
+    const codigo = limpar(celulas[0]?.textContent ?? '');
+    const linkPasso = links.find(a => [`/steps/${id}`, `/steps/${id}/edit`].includes(a.getAttribute('href')));
+    const textoCelula = nomeCelula?.cloneNode(true);
+    textoCelula?.querySelectorAll('a,button,input,select,textarea,svg,[hidden],[aria-hidden="true"]')
+      .forEach(elemento => elemento.remove());
+    const nomePasso = limpar(linkPasso?.textContent || textoCelula?.textContent || '');
     if (id && /^STP\d+$/.test(codigo) && nomePasso) {
       encontrados.push({ id, codigo, nome: nomePasso, fluxo_id: fluxoId, url: link(`/steps/${id}/edit`) });
-    } else if (codigo || $(linha).attr('id')?.startsWith('step-')) {
+    } else if (codigo || linha.id.startsWith('step-')) {
       parcial = true;
     }
   }
@@ -83,14 +86,14 @@ export function criarConsultasFluxoPasso(carregar) {
       visitadas.add(pagina);
       const html = await carregar('/flows', pagina === 1 ? undefined : { page: pagina });
       if (html === undefined) throw erroFormato();
-      const $ = load(html);
-      if (!/^Fluxos de Trabalho$/i.test(limpar($('header.content__title h1').text()))) throw erroFormato();
-      for (const a of $('.listview__heading a[href^="/flows/"]').toArray()) {
-        const id = /^\/flows\/([1-9]\d*)$/.exec($(a).attr('href'))?.[1];
+      const documento = lerDocumento(html);
+      if (!/^Fluxos de Trabalho$/i.test(limpar(texto(documento.querySelectorAll('header.content__title h1'))))) throw erroFormato();
+      for (const a of documento.querySelectorAll('.listview__heading a[href^="/flows/"]')) {
+        const id = /^\/flows\/([1-9]\d*)$/.exec(a.getAttribute('href'))?.[1];
         if (id) ids.add(id);
       }
-      for (const a of $('.pagination a[href], a[rel="next"][href]').toArray()) {
-        const proxima = /^(?:\/flows)?\?page=([1-9]\d{0,3})$/.exec($(a).attr('href'))?.[1];
+      for (const a of documento.querySelectorAll('.pagination a[href], a[rel="next"][href]')) {
+        const proxima = /^(?:\/flows)?\?page=([1-9]\d{0,3})$/.exec(a.getAttribute('href'))?.[1];
         if (proxima) pendentes.add(Number(proxima));
         else parcial = true;
       }
@@ -120,22 +123,22 @@ export function criarConsultasFluxoPasso(carregar) {
         const fluxoId = id ?? codigo.slice(3).replace(/^0+/, '');
         const ficha = await carregar(`/flows/${fluxoId}`);
         if (ficha === undefined) return { itens: [] };
-        const fluxo = lerFluxo(load(ficha), fluxoId);
+        const fluxo = lerFluxo(lerDocumento(ficha), fluxoId);
         return { itens: !codigo || fluxo.codigo === codigo ? [fluxo] : [] };
       }
 
       const lista = await carregar('/flows');
       if (lista === undefined) throw erroFormato();
-      const $ = load(lista);
-      if (!/^Fluxos de Trabalho$/i.test(limpar($('header.content__title h1').text()))) throw erroFormato();
+      const documento = lerDocumento(lista);
+      if (!/^Fluxos de Trabalho$/i.test(limpar(texto(documento.querySelectorAll('header.content__title h1'))))) throw erroFormato();
       const ids = new Set();
-      for (const a of $('.listview__heading a[href^="/flows/"]').toArray()) {
-        const idLista = /^\/flows\/([1-9]\d*)$/.exec($(a).attr('href'))?.[1];
-        if (idLista && normalizar($(a).text()).includes(normalizar(nome))) ids.add(idLista);
+      for (const a of documento.querySelectorAll('.listview__heading a[href^="/flows/"]')) {
+        const idLista = /^\/flows\/([1-9]\d*)$/.exec(a.getAttribute('href'))?.[1];
+        if (idLista && normalizar(a.textContent).includes(normalizar(nome))) ids.add(idLista);
       }
       const fichas = await Promise.all([...ids].slice(0, limite).map(async idLista => {
         const ficha = await carregar(`/flows/${idLista}`);
-        return ficha === undefined ? undefined : lerFluxo(load(ficha), idLista);
+        return ficha === undefined ? undefined : lerFluxo(lerDocumento(ficha), idLista);
       }));
       return { itens: fichas.filter(Boolean), ...(ids.size > limite && { mais: true }) };
     },

@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { celulasDaLinha, lerDocumento, texto } from './html.mjs';
 import { listarPassos, lerFluxo, lerPasso } from './fluxos-passos.mjs';
 import { ErroSpa, origemSpa } from './spa-http.mjs';
 
@@ -17,36 +17,38 @@ const camposFicha = {
   responsavel_original: ['responsável original', 'procurador(a) original'],
 };
 
-function campoPorRotulo($, elementos, rotulos) {
+function campoPorRotulo(elementos, rotulos) {
   const esperados = rotulos.map(chave);
-  const valores = elementos.filter((_, el) => esperados.includes(chave($(el).text().replace(/:\s*$/, ''))))
-    .toArray().map(el => {
-      const rotulo = $(el);
-      return limpar(rotulo.is('dt') ? rotulo.next('dd').text() : rotulo.siblings('span').text());
-    }).filter(Boolean);
+  const valores = elementos.filter(el => esperados.includes(chave(el.textContent.replace(/:\s*$/, ''))))
+    .map(el => limpar(texto(el.parentElement.querySelectorAll(':scope > span'))))
+    .filter(Boolean);
   const unicos = [...new Set(valores)];
   return unicos.length === 1 ? unicos[0] : undefined;
 }
 
-function itensComLink($, tipo, rotulo) {
-  const lista = $('dl.dl-horizontal > dt').filter((_, el) => limpar($(el).text()) === rotulo).next('dd');
+function itensComLink(documento, tipo, rotulo) {
+  const lista = Array.from(documento.querySelectorAll('dl.dl-horizontal > dt'))
+    .filter(el => limpar(el.textContent) === rotulo)
+    .map(el => el.nextElementSibling)
+    .filter(el => el?.matches('dd'));
   const rota = new RegExp(`^/flows/edit_${tipo}/([1-9]\\d*)$`);
   const itens = new Map();
-  for (const link of lista.find(`a[href^="/flows/edit_${tipo}/"]`).toArray()) {
-    const caminho = $(link).attr('href');
+  const links = lista.flatMap(el => Array.from(el.querySelectorAll(`a[href^="/flows/edit_${tipo}/"]`)));
+  for (const link of links) {
+    const caminho = link.getAttribute('href');
     const id = rota.exec(caminho)?.[1];
-    if (!id || $(link).is('[data-method], [data-turbo-method]')) continue;
-    const titulo = $(link).clone();
-    titulo.find('svg,i,[hidden],[aria-hidden="true"]').remove();
-    const nome = limpar(titulo.text());
+    if (!id || link.matches('[data-method], [data-turbo-method]')) continue;
+    const titulo = link.cloneNode(true);
+    titulo.querySelectorAll('svg,i,[hidden],[aria-hidden="true"]').forEach(el => el.remove());
+    const nome = limpar(titulo.textContent);
     itens.set(id, { id, ...(nome && { nome }), url: new URL(caminho, origemSpa).href });
   }
-  return { itens: [...itens.values()], parcial: lista.length !== 1 || (itens.size === 0 && Boolean(limpar(lista.text()))) };
+  return { itens: [...itens.values()], parcial: lista.length !== 1 || (itens.size === 0 && Boolean(limpar(texto(lista)))) };
 }
 
 export function lerInventario(html, { id, secao, pagina }) {
-  const $ = load(html);
-  const fluxo = lerFluxo($, id);
+  const documento = lerDocumento(html);
+  const fluxo = lerFluxo(documento, id);
   let itens;
   let parcial = false;
   if (secao === 'passos') {
@@ -54,7 +56,7 @@ export function lerInventario(html, { id, secao, pagina }) {
     itens = itens.map(({ id, codigo, nome }) => ({ id, codigo, nome }));
   } else {
     const tipo = secao === 'atores' ? 'actor' : 'variable';
-    ({ itens, parcial } = itensComLink($, tipo, secao === 'atores' ? 'Atores' : 'Atributos'));
+    ({ itens, parcial } = itensComLink(documento, tipo, secao === 'atores' ? 'Atores' : 'Atributos'));
     parcial ||= itens.some(item => !item.nome);
   }
   const inicio = (pagina - 1) * limitePagina;
@@ -70,21 +72,19 @@ export function lerInventario(html, { id, secao, pagina }) {
 export function lerAtributosPasso(html, { id, passo_id, pagina }) {
   const passo = lerPasso(html, passo_id);
   if (passo.fluxo_id !== id) throw new ErroSpa(422, 'passo_fora_do_fluxo');
-  const $ = load(html);
+  const documento = lerDocumento(html);
   const campos = ['nome', 'tipo', 'variavel', 'codigo'];
-  const alternativas = $('#form-step-attributes table').toArray().map(el => ({
-    tabela: $(el), rotulos: $(el).find('thead th').toArray().map(th => chave($(th).text())),
+  const alternativas = Array.from(documento.querySelectorAll('#form-step-attributes table')).map(el => ({
+    tabela: el, rotulos: Array.from(el.querySelectorAll('thead th'), th => chave(th.textContent)),
   })).filter(({ rotulos }) => campos.every(campo => rotulos.includes(campo)));
   if (alternativas.length !== 1) throw new ErroSpa(502, 'atributos_nao_conferidos');
   const { tabela, rotulos } = alternativas[0];
   const indices = campos.map(campo => rotulos.indexOf(campo));
-  const linhas = tabela.find('tbody > tr').toArray().filter(linha => $(linha).children('td').length >= rotulos.length);
-  const itens = linhas.map(linha => {
-    const celulas = $(linha).children('td');
-    return Object.fromEntries(campos.map((campo, indice) => [
-      campo, limpar(celulas.eq(indices[indice]).text()) || null,
-    ]));
-  }).filter(item => /^ATR\d+$/i.test(item.codigo ?? '') && item.nome);
+  const linhas = Array.from(tabela.querySelectorAll('tbody > tr'), celulasDaLinha)
+    .filter(celulas => celulas.length >= rotulos.length);
+  const itens = linhas.map(celulas => Object.fromEntries(campos.map((campo, indice) => [
+    campo, limpar(celulas[indices[indice]].textContent) || null,
+  ]))).filter(item => /^ATR\d+$/i.test(item.codigo ?? '') && item.nome);
   const inicio = (pagina - 1) * limitePagina;
   return {
     passo, secao: 'atributos', pagina, total: itens.length,
@@ -95,37 +95,36 @@ export function lerAtributosPasso(html, { id, passo_id, pagina }) {
 }
 
 export function lerContexto(html, id, campos, lerFicha) {
-  const $ = load(html);
+  const documento = lerDocumento(html);
   const ficha = lerFicha(html, id);
-  const elementos = $('.workspace-preview__field > small');
+  const elementos = Array.from(documento.querySelectorAll('.workspace-preview__field > small'));
   const registro = { id };
   for (const campo of campos) {
     registro[campo] = Object.hasOwn(camposFicha, campo)
-      ? campoPorRotulo($, elementos, camposFicha[campo]) ?? null
+      ? campoPorRotulo(elementos, camposFicha[campo]) ?? null
       : ficha[campo] ?? null;
   }
   return registro;
 }
 
-function lerOpcoes($, seletor) {
-  return $(seletor).find('option').toArray().flatMap(opcao => {
-    const el = $(opcao);
-    const id = el.attr('value') ?? '';
-    const nome = limpar(el.text());
+function lerOpcoes(seletor) {
+  return Array.from(seletor.options).flatMap(opcao => {
+    const id = opcao.getAttribute('value') ?? '';
+    const nome = limpar(opcao.textContent);
     return (formatoId.test(id) || (id === '' && chave(nome) === 'minha mesa'))
-      && nome && !el.is(':disabled') ? [{ id: id || null, nome }] : [];
+      && nome && !opcao.matches(':disabled') ? [{ id: id || null, nome }] : [];
   });
 }
 
 export function lerSessao(html, { tipo, id, nome }) {
-  const $ = load(html);
-  const conta = limpar($('button.app-sidebar__user-trigger .user__name').first().text());
+  const documento = lerDocumento(html);
+  const conta = limpar(documento.querySelector('button.app-sidebar__user-trigger .user__name')?.textContent ?? '');
   if (!conta) throw new ErroSpa(503, 'sessao_spa_necessaria');
-  const seletor = tipo === 'mesa' ? '.workspace-hero select#user_id' : 'select#the_way_id';
-  if ($(seletor).length !== 1) return { tipo, conta, seletor_disponivel: false, itens: [] };
-  const opcoes = lerOpcoes($, seletor);
-  const selecionada = $(seletor).find('option[selected]').first();
-  const mesa = tipo === 'mesa' ? opcoes.find(opcao => opcao.id === (selecionada.attr('value') || null)) : undefined;
+  const seletores = documento.querySelectorAll(tipo === 'mesa' ? '.workspace-hero select#user_id' : 'select#the_way_id');
+  if (seletores.length !== 1) return { tipo, conta, seletor_disponivel: false, itens: [] };
+  const opcoes = lerOpcoes(seletores[0]);
+  const selecionada = seletores[0].querySelector('option[selected]');
+  const mesa = tipo === 'mesa' ? opcoes.find(opcao => opcao.id === (selecionada?.getAttribute('value') || null)) : undefined;
   const matches = nome
     ? opcoes.filter(opcao => chave(opcao.nome).includes(chave(nome)))
     : opcoes.filter(opcao => !id || opcao.id === id);
@@ -143,9 +142,9 @@ export function criarConsultasOperacao(carregar, lerFicha, lerEstado, lerOrigens
       const html = await carregar(`/flows/${filtros.id}`);
       if (html === undefined) throw new ErroSpa(404, 'fluxo_nao_encontrado');
       if (filtros.secao === 'origens' && filtros.variavel_id) {
-        const $ = load(html);
-        const fluxo = lerFluxo($, filtros.id);
-        const { itens } = itensComLink($, 'variable', 'Atributos');
+        const documento = lerDocumento(html);
+        const fluxo = lerFluxo(documento, filtros.id);
+        const { itens } = itensComLink(documento, 'variable', 'Atributos');
         const variavel = itens.find(item => item.id === filtros.variavel_id);
         if (!variavel || !lerOrigens) throw new ErroSpa(422, 'variavel_nao_conferida');
         const origens = await lerOrigens(filtros.id, variavel.id);

@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { criarApi } from '../src/api.mjs';
-import { criarConsultasOperacao, lerSessao } from '../src/consultas-operacao.mjs';
-import { lerFicha } from '../src/spa.mjs';
+import { criarConsultasOperacao, lerAtributosPasso, lerSessao } from '../src/consultas-operacao.mjs';
+import { listarPassos } from '../src/fluxos-passos.mjs';
+import { lerDocumento } from '../src/html.mjs';
+import { criarConsultaPessoa } from '../src/pessoas.mjs';
+import { lerFicha, lerResultado } from '../src/spa.mjs';
 
 const fluxo = '<a href="/flows/61/edit">Editar</a><dl class="dl-horizontal"><dt>Nome</dt><dd>Fluxo teste</dd><dt>Atributos</dt><dd><a href="/flows/edit_variable/526">Variável teste</a></dd></dl>';
 const ficha = '<div class="workspace-preview__field"><small>Número judicial</small><span>TESTE-01</span></div><div class="workspace-preview__field"><small>Procurador(a) definitivo</small><span>Outra pessoa</span></div>';
@@ -44,6 +47,35 @@ test('busca do seletor conserva homônimos e exclui opções desabilitadas', () 
     + '<option value="102" disabled>João Pessoa</option></select>';
   assert.deepEqual(lerSessao(html, { tipo: 'usuario', nome: 'joao' }).itens.map(item => item.id), ['100', '101']);
   assert.deepEqual(lerSessao(html, { tipo: 'usuario', id: '101' }).itens.map(item => item.id), ['101']);
+});
+
+test('leitura de fichas mantém o contexto e os seletores da interface', async () => {
+  const resultado = '<header class="content__title"><h1>Resultado da pesquisa</h1></header>'
+    + '<div class="listview__content"><h2 class="listview__heading"><a href="/procedures/8">Abrir</a></h2>'
+    + '<p>TESTE-01</p></div>';
+  assert.equal(lerResultado(resultado, 'TESTE-01').id, '8');
+  assert.equal(lerResultado(resultado, 'TESTE-0'), undefined);
+
+  const tabela = '<table id="data-table-steps"><tr id="step-9-row"><td>STP9</td>'
+    + '<td>Analisar<button>Editar</button><span hidden>Oculto</span></td></tr></table>';
+  assert.equal(listarPassos(fluxo + tabela, '61').itens[0].nome, 'Analisar');
+  const atributos = '<header class="content__title"><small>STP9</small></header>'
+    + '<a href="/flows/61">Fluxo</a><input name="step[name]" value="Analisar">'
+    + '<div id="form-step-attributes"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Variável</th><th>Código</th></tr></thead>'
+    + '<tbody><tr><td>Referência</td><td>Texto</td><td>ref</td><td>ATR9</td></tr></tbody></table></div>';
+  assert.deepEqual(lerAtributosPasso(atributos, { id: '61', passo_id: '9', pagina: 1 }).itens,
+    [{ nome: 'Referência', tipo: 'Texto', variavel: 'ref', codigo: 'ATR9' }]);
+
+  const pessoa = criarConsultaPessoa(async () => '<form action="/people/9"><input id="person_name" value="Pessoa de teste">'
+    + '<input id="person_user_attributes_id" value="10"></form>');
+  assert.equal((await pessoa({ people: '9', usuario_id: '10' })).itens[0].people, '9');
+  assert.deepEqual(await pessoa({ people: '9', usuario_id: '11' }), { itens: [] });
+});
+
+test('documentos do SPA são consultados com scripts desativados', () => {
+  const documento = lerDocumento('<p id="estado">original</p>'
+    + '<script>document.querySelector("#estado").textContent = "alterado";</script>');
+  assert.equal(documento.querySelector('#estado').textContent, 'original');
 });
 
 test('coleta exige token e rejeita JSON nulo, IDs repetidos e campos fora da lista', async t => {

@@ -1,6 +1,8 @@
 # API do SPA Coreplan
 
-API REST local para consultar processos, fluxos, passos e pessoas do SPA da PGE-MT, em Node.js 24 ou superior. O modo ao vivo usa a sessão de um perfil dedicado do Chrome.
+API REST local para consultar processos, fluxos, passos e pessoas do SPA da PGE-MT. Use Node.js 24.15 ou posterior da linha 24, ou Node.js 26 em diante. O modo ao vivo usa a sessão de um perfil dedicado do Chrome.
+
+A versão 0.5.1 usa jsdom para ler o HTML do SPA, mantendo a execução de scripts das páginas desativada. Rode `npm audit` na pasta da API para consultar os alertas das dependências instaladas.
 
 ## Consultar o SPA da PGE-MT
 
