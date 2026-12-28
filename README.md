@@ -1,5 +1,7 @@
 # SPA Support
 
+**Versão 0.15.2** permite que o cliente aguarde a busca global quando a ficha precisa ser localizada pelo código STP. O ID interno e o código STP são lidos separadamente.
+
 **Versão 0.15.1** busca passos por nome em todos os fluxos visíveis à sessão e consulta pessoas pelo ID do usuário vinculado. As duas skills respondem a partir do JSON compacto. A primeira busca global de passo pode aguardar a preparação do catálogo em memória.
 
 **Versão 0.15.0** integra sete skills de fluxo, passo e pessoa à [API local da PGE-MT](plugins/spa-support/references/api-cadastros.md). Elas usam somente os campos necessários do JSON para a consulta. Para buscar um passo por nome na API, informe o fluxo. Para confirmar um ID de usuário no RH, o nome ou People pode ajudar a identificar a ficha.

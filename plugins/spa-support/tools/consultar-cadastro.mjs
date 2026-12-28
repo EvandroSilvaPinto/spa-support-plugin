@@ -39,7 +39,7 @@ async function consultarCadastro([tipo, ...pares]) {
     }
     filtros[campo] = pares[i + 1];
   }
-  const prazo = tipo === 'passo' && filtros.nome && !filtros.fluxo_id ? 110_000 : undefined;
+  const prazo = tipo === 'passo' && (filtros.nome || filtros.codigo) && !filtros.fluxo_id ? 110_000 : undefined;
   const resultado = await chamarApiSpa(`/v1/${recurso.rota}`, filtros, process.env, prazo);
   if (resultado?.fonte !== 'spa' || !Array.isArray(resultado.itens) || resultado.itens.length > 6) {
     throw new ErroConsulta('resposta_invalida');

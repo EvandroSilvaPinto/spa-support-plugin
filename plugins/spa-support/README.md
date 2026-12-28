@@ -1,4 +1,4 @@
-# SPA Support · 0.15.1
+# SPA Support · 0.15.2
 
 Use [spa-processo](skills/spa-processo/SKILL.md) para consultar uma procedure ou um número judicial pela [API local da PGE-MT](references/api-processos.md). As operações pela interface usam a sessão autorizada fornecida pelo host. Para configurar esse acesso, leia [Conectar pelo host](skills/spa-fluxos/references/conexao-clients.md). Antes de alterar, siga [contexto e conferência](references/operacao.md).
 
